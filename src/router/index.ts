@@ -30,6 +30,24 @@ const router = createRouter({
       meta: { title: 'MOODZiNE — Case Study' },
     },
     {
+      path: '/project/firefoxlite',
+      name: 'project-firefoxlite',
+      component: () => import('../views/ProjectB.vue'),
+      meta: { title: 'FirefoxLite Browser Feature — Case Study' },
+    },
+    {
+      path: '/project/iotion',
+      name: 'project-iotion',
+      component: () => import('../views/ProjectC.vue'),
+      meta: { title: 'IOTION — Case Study' },
+    },
+    {
+      path: '/project/blossom',
+      name: 'project-blossom',
+      component: () => import('../views/ProjectD.vue'),
+      meta: { title: 'Blossom 智慧項鍊 — Case Study' },
+    },
+    {
       path: '/design-methods',
       name: 'design-methods',
       component: () => import('../views/DesignMethods.vue'),

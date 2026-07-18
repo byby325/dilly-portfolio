@@ -64,7 +64,7 @@ const projects: Project[] = [
     tags: ['Firefox Lite', 'UI/UX Design', 'How Might We'],
     description:
       'Mozilla Campus Seeding Program 案例。聚焦瀏覽器「閱讀模式」與「分享功能」的流程與版面再設計，提升跨裝置一致性與流暢度，讓輕量化瀏覽器擁有更舒適的閱讀體驗。',
-    cta: { label: 'Coming soon' },
+    cta: { label: 'View case study', to: '/project/firefoxlite' },
   },
   {
     id: 'iotion',
@@ -76,7 +76,7 @@ const projects: Project[] = [
     tags: ['UI/UX Design', 'User Research', 'Usability Test'],
     description:
       '從問卷調查、實際訪談來定義問題，深入探討網路交友的心理需求與互動行為。透過競品分析了解市場狀況，創造一個輕鬆自然的交友過程。',
-    cta: { label: 'Coming soon' },
+    cta: { label: 'View case study', to: '/project/iotion' },
   },
   {
     id: 'blossom',
@@ -88,7 +88,7 @@ const projects: Project[] = [
     tags: ['Service Design', 'UI Design', 'Interview Research'],
     description:
       '與輔仁大學苗圃設計思考工作坊合作，聚焦於高齡族群的日常復健需求。透過動作引導與即時感測回饋，協助長者進行伸展運動，紀錄身體狀況並達到預防與改善健康的目標。',
-    cta: { label: 'Coming soon' },
+    cta: { label: 'View case study', to: '/project/blossom' },
   },
 ]
 
@@ -266,14 +266,6 @@ onUnmounted(() => {
 
       <div class="shell pt-16 md:pt-24 pb-16 md:pb-24 relative">
         <div class="max-w-5xl">
-          <!-- Status pill -->
-          <div v-reveal class="mb-6 md:mb-8">
-            <span class="eyebrow eyebrow-dot bg-primary-100 text-primary-800">
-              <span class="w-1.5 h-1.5 rounded-full bg-primary-900 animate-pulse-soft" />
-              Available for SaaS product collaborations · 2026
-            </span>
-          </div>
-
           <!-- Headline -->
           <h1
             v-reveal

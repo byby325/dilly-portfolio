@@ -66,10 +66,10 @@
 
   /* Eyebrow / pill */
   .eyebrow {
-    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-xs font-medium tracking-wide uppercase;
+    @apply inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium tracking-wide uppercase;
   }
   .eyebrow-accent {
-    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-900 text-white text-xs font-medium tracking-wide uppercase;
+    @apply inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-primary-900 text-white text-xs font-medium tracking-wide uppercase;
   }
   .eyebrow-dot::before {
     content: '';

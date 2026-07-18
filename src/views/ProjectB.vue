@@ -56,7 +56,7 @@ function backToHome() {
           </div>
 
           <div class="min-w-0 flex-1 flex flex-col justify-center text-center md:text-left">
-            <span class="eyebrow eyebrow-accent eyebrow-dot mx-auto md:mx-0 mb-3">Case study · 2019</span>
+            <span class="eyebrow eyebrow-accent tracking-normal mx-auto md:mx-0 mb-3">Case study · 2019</span>
             <h1 class="text-display-lg font-display font-semibold tracking-tight">FirefoxLite Browser Feature</h1>
             <p class="text-base md:text-lg text-primary-500 mt-2 italic">Mozilla Campus Seeding Program</p>
             <div class="flex flex-wrap gap-2 mt-4 justify-center md:justify-start">
@@ -276,9 +276,16 @@ function backToHome() {
 
         <div class="my-8">
           <div class="overflow-hidden max-w-4xl mx-auto mb-2">
-            <img src="../assets/images/firefoxlite/firefoxlite-browser-structure.jpg" alt="Mobile browser market share" class="w-full object-cover" />
+            <img src="../assets/images/firefoxlite/firefoxlite-browser-structure.jpg" alt="Reader Mode and Share Function structure" class="w-full object-cover" />
           </div>
-          <span class="flex items-center justify-center text-base">Mobile Browser Market Share - Taiwan (Statcounter, 2019)</span>
+          <span class="flex items-center justify-center text-base">Reader Mode &amp; Share Function</span>
+        </div>
+
+        <div class="my-8">
+          <div class="overflow-hidden max-w-4xl mx-auto mb-2">
+            <img src="../assets/images/firefoxlite/firefoxlite-browser-market-share.png" alt="Mobile browser market share" class="w-full object-cover" />
+          </div>
+          <span class="flex items-center justify-center text-base">Browser Competitor</span>
         </div>
 
         <p class="text-base md:text-lg mb-8">
@@ -360,6 +367,12 @@ function backToHome() {
             <img src="../assets/images/firefoxlite/firefoxlite-current-share.jpg" alt="Share Function UI Design comparison" class="w-full object-cover" />
           </div>
           <span class="flex items-center justify-center text-base">Share Function UI Design</span>
+        </div>
+
+        <div class="my-8">
+          <div class="overflow-hidden max-w-4xl mx-auto mb-2">
+            <img src="../assets/images/firefoxlite/firefoxlite-share-screens.jpg" alt="Share Function screens" class="w-full object-cover" />
+          </div>
         </div>
 
         <div class="my-8">
@@ -483,13 +496,6 @@ function backToHome() {
             </div>
             <h4 class="text-base font-bold text-center">F. Firefox Send</h4>
           </div>
-        </div>
-
-        <div class="flex justify-center mt-8">
-          <a href="https://reurl.cc/e9mbaQ" target="_blank" rel="noopener noreferrer"
-            class="my-4 btn btn-lg btn-primary cursor-pointer">
-            PROTOTYPE <span class="ml-2 text-white">→</span>
-          </a>
         </div>
       </div>
 
