@@ -29,6 +29,7 @@
 - `src/composables/useGsapEntrance.test.ts` — animation bypass and cleanup tests.
 - `src/test/setup.ts` — DOM API mocks used by component tests.
 - `scripts/optimize-home-images.mjs` — deterministic Sharp-based cover generation.
+- `scripts/optimize-home-images.test.ts` — committed WebP format, size, and dimension checks.
 - Four `.webp` project covers next to the existing JPEG covers.
 
 ### Modify
@@ -269,6 +270,7 @@ git commit -m "build: upgrade frontend toolchain and add tests"
 - Create: `src/content/home.ts`
 - Create: `src/content/home.test.ts`
 - Create: `scripts/optimize-home-images.mjs`
+- Create: `scripts/optimize-home-images.test.ts`
 - Create: `src/assets/images/projects/project-1/cover/projectCover-moodzine.webp`
 - Create: `src/assets/images/projects/project-2/cover/projectCover-firefoxLite.webp`
 - Create: `src/assets/images/projects/project-3/cover/projectCover-iotion.webp`
@@ -281,13 +283,17 @@ Create `src/content/home.test.ts`:
 ```ts
 import { describe, expect, it } from 'vitest'
 
+import router from '../router'
 import { contact, methodStages, practiceItems, projects } from './home'
 
 describe('homepage content', () => {
   it('publishes four unique internal case studies', () => {
     expect(projects).toHaveLength(4)
     expect(new Set(projects.map((project) => project.id)).size).toBe(4)
-    expect(projects.every((project) => project.to.startsWith('/project/'))).toBe(true)
+    for (const project of projects) {
+      expect(project.to.startsWith('/project/')).toBe(true)
+      expect(router.resolve(project.to).matched.length).toBeGreaterThan(0)
+    }
   })
 
   it('represents strategy, systems, and delivery', () => {
@@ -304,6 +310,9 @@ describe('homepage content', () => {
       '/design-methods/ideation',
       '/design-methods/implementation',
     ])
+    for (const stage of methodStages) {
+      expect(router.resolve(stage.to).matched.length).toBeGreaterThan(0)
+    }
   })
 
   it('uses the approved contact purpose and excludes template phrases', () => {
@@ -464,11 +473,13 @@ export const contact = {
 Create `scripts/optimize-home-images.mjs`:
 
 ```js
-import { stat } from 'node:fs/promises'
+import { rename, stat, unlink } from 'node:fs/promises'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import sharp from 'sharp'
 
+const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const covers = [
   ['project-1', 'projectCover-moodzine'],
   ['project-2', 'projectCover-firefoxLite'],
@@ -477,31 +488,68 @@ const covers = [
 ]
 
 for (const [folder, name] of covers) {
-  const directory = path.resolve('src/assets/images/projects', folder, 'cover')
+  const directory = path.join(
+    repositoryRoot,
+    'src/assets/images/projects',
+    folder,
+    'cover',
+  )
   const source = path.join(directory, `${name}.jpg`)
   const output = path.join(directory, `${name}.webp`)
+  const temporary = path.join(directory, `.${name}.${process.pid}.tmp.webp`)
 
-  await sharp(source)
-    .rotate()
-    .resize({ width: 1600, withoutEnlargement: true })
-    .webp({ quality: 82, effort: 5 })
-    .toFile(output)
+  try {
+    await sharp(source)
+      .rotate()
+      .resize({ width: 1600, withoutEnlargement: true })
+      .webp({ quality: 82, effort: 5 })
+      .toFile(temporary)
 
-  const [sourceSize, outputSize] = await Promise.all([stat(source), stat(output)])
-  if (outputSize.size >= sourceSize.size) {
-    throw new Error(`${output} is not smaller than its source`)
+    const [sourceSize, outputSize, metadata] = await Promise.all([
+      stat(source),
+      stat(temporary),
+      sharp(temporary).metadata(),
+    ])
+
+    if (
+      metadata.format !== 'webp' ||
+      (metadata.width ?? Number.POSITIVE_INFINITY) > 1600 ||
+      outputSize.size >= sourceSize.size
+    ) {
+      throw new Error(`${temporary} failed cover validation`)
+    }
+
+    await rename(temporary, output)
+    process.stdout.write(`${name}: ${sourceSize.size} -> ${outputSize.size}\n`)
+  } finally {
+    await unlink(temporary).catch((error) => {
+      if (error?.code !== 'ENOENT') throw error
+    })
   }
-  console.log(`${name}: ${sourceSize.size} -> ${outputSize.size}`)
 }
 ```
 
-- [ ] **Step 5: Generate the covers and pass content tests**
+- [ ] **Step 5: Add committed-asset integrity tests**
+
+Create `scripts/optimize-home-images.test.ts`. For all four source/output pairs, use
+Sharp and `stat` to verify:
+
+- the output exists and is readable;
+- `metadata.format === 'webp'`;
+- output width is at most 1600 pixels;
+- output byte size is smaller than the JPEG source.
+
+Resolve repository paths from the test file's `import.meta.url`, not the current
+working directory.
+
+- [ ] **Step 6: Generate the covers and pass content tests**
 
 Run:
 
 ```bash
 npm run optimize:home-images
 npm run test:run -- src/content/home.test.ts
+npm run test:run -- scripts/optimize-home-images.test.ts
 ```
 
 Expected:
@@ -510,10 +558,10 @@ Expected:
 - Every generated file is smaller than its JPEG source.
 - The content test reports four passing tests.
 
-- [ ] **Step 6: Commit content and optimized covers**
+- [ ] **Step 7: Commit content and optimized covers**
 
 ```bash
-git add src/content scripts/optimize-home-images.mjs src/assets/images/projects/*/cover/*.webp
+git add src/content scripts/optimize-home-images.mjs scripts/optimize-home-images.test.ts src/assets/images/projects/*/cover/*.webp
 git commit -m "feat: add editorial homepage content and covers"
 ```
 
