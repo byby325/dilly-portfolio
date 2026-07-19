@@ -85,7 +85,12 @@
 - Modify: `package.json`
 - Modify: `package-lock.json`
 - Modify: `vite.config.ts`
+- Modify: `src/main.ts`
+- Modify: `.github/workflows/dev-deploy.yml`
 - Create: `src/test/setup.ts`
+- Delete: `vitest.config.ts`
+- Delete: `tsconfig.vitest.json`
+- Delete: `src/stores/counter.ts`
 
 - [ ] **Step 1: Record the baseline before changing dependencies**
 
@@ -138,7 +143,30 @@ npm install --save-dev vite@8.1.5 @vitejs/plugin-vue@6.0.8 vitest@4.1.10 @vue/te
 
 Expected: `package.json` and `package-lock.json` update without peer-dependency errors.
 
-- [ ] **Step 3: Configure Vitest**
+- [ ] **Step 3: Remove Pinia wiring and the obsolete Vitest override**
+
+Add this runtime contract to `package.json`:
+
+```json
+"engines": {
+  "node": "^20.19.0 || >=22.12.0"
+}
+```
+
+Change only the Node version in `.github/workflows/dev-deploy.yml` to `20.19.0`;
+the remaining workflow modernization stays in Task 11.
+
+Remove only the Pinia import and `app.use(createPinia())` from `src/main.ts`. Keep the
+existing router and directive setup for their later tasks. Delete the unused
+`src/stores/counter.ts`.
+
+Delete the root `vitest.config.ts`; its `jsdom` override would otherwise take
+precedence over the new Happy DOM configuration.
+
+Delete `tsconfig.vitest.json`; it references removed `jsdom` types and excludes the
+colocated `*.test.ts` files used by this plan.
+
+- [ ] **Step 4: Configure Vitest**
 
 Replace `vite.config.ts` with:
 
@@ -146,7 +174,7 @@ Replace `vite.config.ts` with:
 import { fileURLToPath, URL } from 'node:url'
 
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [vue()],
@@ -159,11 +187,12 @@ export default defineConfig({
     environment: 'happy-dom',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 })
 ```
 
-- [ ] **Step 4: Add deterministic DOM mocks**
+- [ ] **Step 5: Add deterministic DOM mocks**
 
 Create `src/test/setup.ts`:
 
@@ -204,7 +233,7 @@ Object.defineProperty(globalThis, 'IntersectionObserver', {
 })
 ```
 
-- [ ] **Step 5: Verify the upgraded baseline**
+- [ ] **Step 6: Verify the upgraded baseline**
 
 Run:
 
@@ -223,10 +252,11 @@ Expected:
 - Test runner reports no test files yet without configuration errors.
 - The Vite advisories recorded in the design spec no longer appear.
 
-- [ ] **Step 6: Commit the toolchain upgrade**
+- [ ] **Step 7: Commit the toolchain upgrade**
 
 ```bash
-git add package.json package-lock.json vite.config.ts src/test/setup.ts
+git add package.json package-lock.json vite.config.ts src/main.ts src/test/setup.ts .github/workflows/dev-deploy.yml
+git add -u vitest.config.ts tsconfig.vitest.json src/stores/counter.ts
 git commit -m "build: upgrade frontend toolchain and add tests"
 ```
 
