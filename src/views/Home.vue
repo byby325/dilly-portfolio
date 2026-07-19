@@ -8,8 +8,6 @@ import SectionHeader from '../components/SectionHeader.vue'
 
 import './Home.scss'
 
-const arrowDownRef = ref(null)
-
 // =========================================================
 // Selected projects
 // =========================================================
@@ -323,7 +321,6 @@ onUnmounted(() => {
         >
           <div class="w-12 h-12">
             <LottieAnimation
-              ref="arrowDownRef"
               path="/animations/arrow-down.json"
               class="arrow-down-anim"
               :loop="true"
