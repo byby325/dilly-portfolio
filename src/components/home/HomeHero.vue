@@ -13,13 +13,13 @@ useGsapEntrance(root, '.hero-kicker, .hero-title, .hero-copy, .hero-facts');
   <section ref="root" class="home-hero" aria-labelledby="home-hero-title">
     <div class="shell home-hero__inner">
       <div class="home-hero__content">
-        <p class="hero-kicker">Senior Product Designer · Taipei</p>
+        <p class="hero-kicker">Senior Product Designer · Taiwan</p>
         <h1 id="home-hero-title" class="hero-title">
           Senior Product Designer working across product strategy, systems, and delivery.
         </h1>
         <p class="hero-copy">
-          I work with PM, engineering, and QA from product framing through release. Research and
-          business constraints guide decisions the team can act on.
+          I work with product owners and developers from product framing through release. Research
+          and business constraints guide decisions the team can act on.
         </p>
       </div>
 

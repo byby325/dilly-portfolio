@@ -343,7 +343,7 @@ const markGalleryImageFailed = (imageId: string) => {
     >
       <div class="shell">
         <header class="side-work-section__header">
-          <h2 id="side-projects-title">Side projects</h2>
+          <h2 id="side-projects-title">UI practice</h2>
         </header>
 
         <div class="side-projects__grid">
@@ -392,7 +392,7 @@ const markGalleryImageFailed = (imageId: string) => {
     >
       <div class="shell">
         <header class="side-work-section__header">
-          <h2 id="visual-work-title">Visual work</h2>
+          <h2 id="visual-work-title">Visual practice</h2>
         </header>
 
         <div class="image-study-grid">

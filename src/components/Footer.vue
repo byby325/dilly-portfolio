@@ -71,7 +71,7 @@ const links = [
       <div class="flex flex-col gap-4 text-xs text-primary-400 md:flex-row md:items-center md:justify-between">
         <p>© {{ year }} Dilly Chen.</p>
         <p>
-          Taipei, Taiwan
+          Taiwan
         </p>
       </div>
     </div>

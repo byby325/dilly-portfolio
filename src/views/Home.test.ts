@@ -59,10 +59,10 @@ const methodImageContract = [
   }
 ] as const;
 const approvedHomepageCopy = {
-  kicker: 'Senior Product Designer · Taipei',
+  kicker: 'Senior Product Designer · Taiwan',
   title: 'Senior Product Designer working across product strategy, systems, and delivery.',
   supportingCopy:
-    'I work with PM, engineering, and QA from product framing through release. Research and business constraints guide decisions the team can act on.',
+    'I work with product owners and developers from product framing through release. Research and business constraints guide decisions the team can act on.',
   facts: [
     ['Current focus', 'SaaS product design'],
     ['Working style', 'Research to release'],
@@ -71,7 +71,7 @@ const approvedHomepageCopy = {
   practiceDescriptions: [
     'Clarify the problem, scope, constraints, and decision criteria before moving into solutions.',
     'Build reusable patterns, templates, and workflows that reduce repeated work.',
-    'Stay involved through refinement, implementation, QA, and release.'
+    'Stay involved with product owners and developers through refinement, implementation, and release.'
   ]
 } as const;
 

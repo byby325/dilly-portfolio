@@ -47,7 +47,7 @@ const experience: Item[] = [
     period: '2021.06 — 2023.12',
     duration: designerPeriod.value,
     bullets: [
-      'Owned design for SaaS modules; collaborated with Scrum teams across PM, QA, and engineering.',
+      'Owned design for SaaS modules; collaborated with product owners and developers in Scrum teams.',
       'Standardized design hand-off, reducing back-and-forth with engineers.',
     ],
   },
@@ -65,15 +65,16 @@ const experience: Item[] = [
 
 const education = [
   {
-    degree: 'B.A. in Applied Arts',
+    degree: 'M.F.A. in Applied Arts',
     school: '天主教輔仁大學 Fu Jen Catholic University',
-    period: '2017 — 2021',
+    period: '2018 — 2020',
   },
 ]
 
 const skills = {
   Design: ['Product Design', 'UX Research', 'Interaction Design', 'Prototyping', 'Design Systems'],
-  Tools: ['Figma', 'Framer', 'Photoshop', 'Illustrator', 'Webflow', 'Builder.io', 'Cursor'],
+  Tools: ['Figma', 'Framer', 'Photoshop', 'Illustrator', 'Webflow', 'Builder.io'],
+  'Build & Verify': ['Cursor', 'Claude Code', 'Playwright', 'Git / PR'],
   Process: ['Scrum', 'DesignOps', 'Jira', 'Confluence', 'Notion'],
   Coding: ['HTML', 'CSS', 'JavaScript basics', 'Vue (basic)'],
 }
@@ -90,7 +91,7 @@ const skills = {
             Dilly Chen <span class="text-primary-400 font-light text-display-md">— Resume</span>
           </h1>
           <p class="mt-4 text-primary-600 max-w-xl">
-            Senior Product Designer · Taipei, Taiwan · SaaS product strategy, systems, and delivery.
+            Senior Product Designer · Taiwan · SaaS product strategy, systems, and delivery.
           </p>
         </div>
         <div v-reveal class="flex flex-wrap gap-3">
@@ -246,7 +247,7 @@ const skills = {
               </div>
               <div>
                 <dt class="text-[11px] uppercase tracking-[0.18em] text-primary-500">Based in</dt>
-                <dd class="text-primary-900 font-medium mt-1">Taipei, Taiwan</dd>
+                <dd class="text-primary-900 font-medium mt-1">Taiwan</dd>
               </div>
               <div>
                 <dt class="text-[11px] uppercase tracking-[0.18em] text-primary-500">Conversations</dt>

@@ -29,9 +29,8 @@ describe('About editorial copy', () => {
     expect(
       wrapper.findAll('.about > section:first-child .space-y-4 p').map((paragraph) => paragraph.text()),
     ).toEqual([
-      '我是擁有五年產品設計經驗的 Senior Product Designer，主要參與 SaaS 產品。工作範圍從需求探索、產品策略、interaction design 到 release，也持續投入 Design System 與 workflow improvement。',
-      '我長期在 Scrum team 中與 PM、engineer、QA 協作，從 refinement、設計驗證到 implementation review 都保持參與。研究與商業限制會一起進入設計判斷，而不是在完成畫面後才補充。',
-      '近年的工作也包含 design workflow automation、Figma templates 與 sprint communication improvement，讓團隊流程效率提升至少 20%。',
+      '我具備五年以上的產品設計經驗。主要參與 SaaS 產品，經歷成熟產品持續改善、從零到一打造新產品的經驗，工作範圍從需求探索、產品策略規劃、執行設計與前端切版，至上線持續改善。也持續投入 Design System、Workflow automation、Scrum collaboration。',
+      '近一年工作持續致力於 DesignOps：建立 AI Agent 規劃設計師 Training Courses 幫助成員成長、建立 Figma Working Framework 與 AI Agent Refinement 改善流程、運用 AI 改善 Designers’ Scrum Collaboration。',
     ])
 
     const headings = wrapper.findAll('h2').map((heading) => heading.text())
@@ -76,7 +75,7 @@ describe('Experience contact purpose', () => {
     expect(email.attributes('href')).not.toContain('%5BProject%5D')
     expect(details).toEqual([
       { term: 'Tenure', description: expect.stringMatching(/^\d+ 年 \d+ 個月$/) },
-      { term: 'Based in', description: 'Taipei, Taiwan' },
+      { term: 'Based in', description: 'Taiwan' },
       {
         term: 'Conversations',
         description: 'Speaking · Consulting · Coffee chat',

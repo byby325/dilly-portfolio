@@ -106,8 +106,8 @@ describe('SideWorkGallery', () => {
     wrappers.push(wrapper)
 
     expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual([
-      'Side projects',
-      'Visual work',
+      'UI practice',
+      'Visual practice',
       'Photography',
     ])
     expect(wrapper.findAll('.visual-work figure')).toHaveLength(6)

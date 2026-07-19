@@ -98,7 +98,7 @@ export const practiceItems: PracticeItem[] = [
   {
     number: '03',
     title: 'Scrum delivery',
-    description: 'Stay involved through refinement, implementation, QA, and release.'
+    description: 'Stay involved with product owners and developers through refinement, implementation, and release.'
   }
 ];
 

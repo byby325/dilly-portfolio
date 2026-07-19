@@ -18,7 +18,7 @@ useGsapEntrance(root, '.project-row', { stagger: 0.1 });
     <div class="shell">
       <header class="project-index__header">
         <p class="project-index__label">Case studies</p>
-        <h2 id="selected-work-title">Selected Work</h2>
+        <h2 id="selected-work-title">Selected Side Projects</h2>
       </header>
 
       <div class="project-index__list">

@@ -47,17 +47,44 @@ interface Tool {
   src: string
 }
 
-const tools: Tool[] = [
-  { name: 'Figma', src: new URL('../assets/icons/icon-color-figma.svg', import.meta.url).href },
-  { name: 'Framer', src: new URL('../assets/icons/icon-color-framer.svg', import.meta.url).href },
-  { name: 'Photoshop', src: new URL('../assets/icons/icon-color-photoshop.svg', import.meta.url).href },
-  { name: 'Illustrator', src: new URL('../assets/icons/icon-color-illustrator.svg', import.meta.url).href },
-  { name: 'Webflow', src: new URL('../assets/icons/icon-color-webflow.svg', import.meta.url).href },
-  { name: 'Builder.io', src: new URL('../assets/icons/icon-color-builderio.svg', import.meta.url).href },
-  { name: 'Cursor', src: new URL('../assets/icons/icon-color-cursor.svg', import.meta.url).href },
-  { name: 'Notion', src: new URL('../assets/icons/icon-color-notion.svg', import.meta.url).href },
-  { name: 'Jira', src: new URL('../assets/icons/icon-color-jira.svg', import.meta.url).href },
-  { name: 'Confluence', src: new URL('../assets/icons/icon-color-confluence.svg', import.meta.url).href },
+interface ToolGroup {
+  label: string
+  caption: string
+  tools: Tool[]
+}
+
+const toolGroups: ToolGroup[] = [
+  {
+    label: 'Design & Prototype',
+    caption: '介面、原型與視覺產出',
+    tools: [
+      { name: 'Figma', src: new URL('../assets/icons/icon-color-figma.svg', import.meta.url).href },
+      { name: 'Framer', src: new URL('../assets/icons/icon-color-framer.svg', import.meta.url).href },
+      { name: 'Photoshop', src: new URL('../assets/icons/icon-color-photoshop.svg', import.meta.url).href },
+      { name: 'Illustrator', src: new URL('../assets/icons/icon-color-illustrator.svg', import.meta.url).href },
+      { name: 'Webflow', src: new URL('../assets/icons/icon-color-webflow.svg', import.meta.url).href },
+      { name: 'Builder.io', src: new URL('../assets/icons/icon-color-builderio.svg', import.meta.url).href },
+    ],
+  },
+  {
+    label: 'Build & Verify',
+    caption: '切版、自建驗證腳本與版本控制',
+    tools: [
+      { name: 'Cursor', src: new URL('../assets/icons/icon-color-cursor.svg', import.meta.url).href },
+      { name: 'Claude Code', src: new URL('../assets/icons/icon-color-claude.svg', import.meta.url).href },
+      { name: 'Playwright', src: new URL('../assets/icons/icon-color-playwright.svg', import.meta.url).href },
+      { name: 'Git / PR', src: new URL('../assets/icons/icon-color-git.svg', import.meta.url).href },
+    ],
+  },
+  {
+    label: 'Ops & Governance',
+    caption: '專案管理與團隊知識治理',
+    tools: [
+      { name: 'Jira', src: new URL('../assets/icons/icon-color-jira.svg', import.meta.url).href },
+      { name: 'Confluence', src: new URL('../assets/icons/icon-color-confluence.svg', import.meta.url).href },
+      { name: 'Notion', src: new URL('../assets/icons/icon-color-notion.svg', import.meta.url).href },
+    ],
+  },
 ]
 
 interface Talk {
@@ -133,13 +160,10 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
           </h1>
           <div class="space-y-4 mt-6 max-w-2xl text-pretty">
             <p class="text-lg md:text-xl text-primary-700 leading-relaxed">
-              我是擁有五年產品設計經驗的 Senior Product Designer，主要參與 SaaS 產品。工作範圍從需求探索、產品策略、interaction design 到 release，也持續投入 Design System 與 workflow improvement。
+              我具備五年以上的產品設計經驗。主要參與 SaaS 產品，經歷成熟產品持續改善、從零到一打造新產品的經驗，工作範圍從需求探索、產品策略規劃、執行設計與前端切版，至上線持續改善。也持續投入 Design System、Workflow automation、Scrum collaboration。
             </p>
             <p class="text-base text-primary-600 leading-relaxed">
-              我長期在 Scrum team 中與 PM、engineer、QA 協作，從 refinement、設計驗證到 implementation review 都保持參與。研究與商業限制會一起進入設計判斷，而不是在完成畫面後才補充。
-            </p>
-            <p class="text-base text-primary-600 leading-relaxed">
-              近年的工作也包含 design workflow automation、Figma templates 與 sprint communication improvement，讓團隊流程效率提升至少 20%。
+              近一年工作持續致力於 DesignOps：建立 AI Agent 規劃設計師 Training Courses 幫助成員成長、建立 Figma Working Framework 與 AI Agent Refinement 改善流程、運用 AI 改善 Designers’ Scrum Collaboration。
             </p>
           </div>
           <div class="flex flex-wrap gap-3 mt-8">
@@ -200,24 +224,33 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
             <SectionHeader
               eyebrow="Tools"
               title="Working tools"
-              subtitle="主要使用 Figma 設計介面與原型，搭配 Cursor 開發，並使用 Notion、Jira、Confluence 等專案管理工具。"
+              subtitle="設計工具之外，我也自己寫驗證腳本 — 把設計品質變成 CI 跑得動的檢查，而不是靠 review 時的肉眼。"
             />
-            <div v-reveal.stagger class="mt-8 grid grid-cols-5 gap-x-4 gap-y-6">
-              <div
-                v-for="tool in tools"
-                :key="tool.name"
-                class="group flex flex-col items-center gap-2"
-              >
-                <div class="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center rounded-2xl bg-white border border-primary-100 shadow-soft transition-[box-shadow,transform] duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:shadow-card">
-                  <img
-                    :src="tool.src"
-                    :alt="`${tool.name} logo`"
-                    class="h-9 w-9 md:h-10 md:w-10"
-                    loading="lazy"
-                    @error="handleImageError"
-                  />
+            <div v-reveal.stagger class="mt-8 space-y-8">
+              <div v-for="group in toolGroups" :key="group.label">
+                <div class="flex items-baseline gap-3">
+                  <h3 class="text-xs font-semibold tracking-[0.18em] uppercase text-primary-800">{{ group.label }}</h3>
+                  <span class="hairline flex-1 h-px" />
                 </div>
-                <span class="text-[11px] text-primary-500">{{ tool.name }}</span>
+                <p class="mt-1.5 text-[13px] text-primary-500">{{ group.caption }}</p>
+                <div class="mt-4 grid grid-cols-4 gap-x-4 gap-y-6">
+                  <div
+                    v-for="tool in group.tools"
+                    :key="tool.name"
+                    class="group flex flex-col items-center gap-2"
+                  >
+                    <div class="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center rounded-2xl bg-white border border-primary-100 shadow-soft transition-[box-shadow,transform] duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:shadow-card">
+                      <img
+                        :src="tool.src"
+                        :alt="`${tool.name} logo`"
+                        class="h-9 w-9 md:h-10 md:w-10"
+                        loading="lazy"
+                        @error="handleImageError"
+                      />
+                    </div>
+                    <span class="text-[11px] text-primary-500 text-center leading-tight">{{ tool.name }}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
