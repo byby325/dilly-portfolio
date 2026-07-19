@@ -1,13 +1,31 @@
 <script setup lang="ts">
 import { RouterLink, RouterView, useRouter } from 'vue-router'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import Footer from './components/Footer.vue'
-import CustomCursor from './components/CustomCursor.vue'
 
 const router = useRouter()
 
 // 控制行動版選單是否展開
 const mobileMenuOpen = ref(false)
+const mobileMenuButton = ref<HTMLButtonElement | null>(null)
+const mobileNavigation = ref<HTMLElement | null>(null)
+
+const closeMobileMenu = (returnFocus = false) => {
+  mobileMenuOpen.value = false
+  if (returnFocus) {
+    nextTick(() => mobileMenuButton.value?.focus())
+  }
+}
+
+const toggleMobileMenu = () => {
+  if (mobileMenuOpen.value) {
+    closeMobileMenu()
+    return
+  }
+
+  mobileMenuOpen.value = true
+  nextTick(() => mobileNavigation.value?.querySelector<HTMLAnchorElement>('a')?.focus())
+}
 
 // 滾動超過閾值後切換 navbar 的視覺狀態
 const scrolled = ref(false)
@@ -17,7 +35,7 @@ const onScroll = () => {
 
 // View Transitions API — 平滑路由切換
 let started = false
-router.beforeResolve((_to, _from, next) => {
+const removeBeforeResolve = router.beforeResolve((_to, _from, next) => {
   // 第一次載入不啟用 view transition (會閃)
   if (!started) {
     started = true
@@ -33,7 +51,7 @@ router.beforeResolve((_to, _from, next) => {
 watch(
   () => router.currentRoute.value.fullPath,
   () => {
-    mobileMenuOpen.value = false
+    closeMobileMenu()
   },
 )
 
@@ -45,7 +63,7 @@ watch(mobileMenuOpen, (open) => {
 
 // 鍵盤 ESC 關閉 mobile menu
 const onKeyDown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape') mobileMenuOpen.value = false
+  if (e.key === 'Escape' && mobileMenuOpen.value) closeMobileMenu(true)
 }
 
 onMounted(() => {
@@ -56,12 +74,14 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeyDown)
+  removeBeforeResolve()
   document.documentElement.style.overflow = ''
 })
 
 const navItems = [
   { to: '/', label: 'Work' },
   { to: '/about', label: 'About' },
+  { to: '/experience', label: 'Experience' },
 ]
 
 const navClasses = computed(() => [
@@ -74,8 +94,6 @@ const navClasses = computed(() => [
 
 <template>
   <div class="flex flex-col min-h-[100dvh]">
-    <CustomCursor />
-
     <!-- Navigation -->
     <nav :class="navClasses" aria-label="Primary">
       <div class="shell flex items-center justify-between gap-6">
@@ -106,38 +124,27 @@ const navClasses = computed(() => [
           </RouterLink>
         </div>
 
-        <!-- CTA -->
+        <!-- External profile -->
         <div class="hidden md:flex items-center gap-2">
           <a
-            v-magnetic="0.25"
             href="https://www.linkedin.com/in/dilly-chen/"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn btn-primary"
+            class="nav-link"
           >
-            Let's talk
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-4 w-4 transition-transform duration-300 ease-out-expo group-hover:translate-x-1"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
+            LinkedIn ↗
           </a>
         </div>
 
         <!-- Mobile menu button -->
         <button
-          class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-primary-900 hover:bg-primary-100"
-          aria-label="Toggle menu"
+          ref="mobileMenuButton"
+          class="md:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-primary-900 hover:bg-primary-100"
+          aria-controls="mobile-navigation"
+          :aria-label="mobileMenuOpen ? 'Close navigation' : 'Open navigation'"
           :aria-expanded="mobileMenuOpen"
-          @click="mobileMenuOpen = !mobileMenuOpen"
+          @click="toggleMobileMenu"
+          @keydown.esc.prevent="closeMobileMenu(true)"
         >
           <span class="hamburger" :class="{ 'is-active': mobileMenuOpen }">
             <span /><span /><span />
@@ -149,6 +156,8 @@ const navClasses = computed(() => [
       <Transition name="mobile-menu">
         <div
           v-if="mobileMenuOpen"
+          id="mobile-navigation"
+          ref="mobileNavigation"
           class="md:hidden absolute top-full left-0 right-0 glass border-b border-primary-100"
           role="dialog"
           aria-modal="true"
@@ -167,9 +176,9 @@ const navClasses = computed(() => [
               href="https://www.linkedin.com/in/dilly-chen/"
               target="_blank"
               rel="noopener noreferrer"
-              class="mt-2 btn btn-primary w-full justify-center"
+              class="mt-2 py-3 px-3 rounded-lg text-base font-medium text-primary-800 hover:bg-primary-100 transition-colors"
             >
-              Let's talk →
+              LinkedIn ↗
             </a>
           </div>
         </div>

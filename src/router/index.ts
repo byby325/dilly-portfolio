@@ -24,6 +24,12 @@ const router = createRouter({
       meta: { title: 'About — Dilly Chen' },
     },
     {
+      path: '/experience',
+      name: 'experience',
+      component: () => import('../views/Resume.vue'),
+      meta: { title: 'Experience — Dilly Chen' },
+    },
+    {
       path: '/project/moodzine',
       name: 'project-moodzine',
       component: () => import('../views/ProjectA.vue'),
@@ -57,25 +63,37 @@ const router = createRouter({
       path: '/design-methods/inspiration',
       name: 'design-methods-inspiration',
       component: () => import('../views/Inspiration.vue'),
+      meta: { title: 'Inspiration — Design Methods — Dilly Chen' },
     },
     {
       path: '/design-methods/ideation',
       name: 'design-methods-ideation',
       component: () => import('../views/Ideation.vue'),
+      meta: { title: 'Ideation — Design Methods — Dilly Chen' },
     },
     {
       path: '/design-methods/implementation',
       name: 'design-methods-implementation',
       component: () => import('../views/Implementation.vue'),
+      meta: { title: 'Implementation — Design Methods — Dilly Chen' },
     },
   ],
   // 路由切換時的捲動行為：有 hash 就到 hash，否則回到頂部
   scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition
+
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     if (to.hash) {
-      return { el: to.hash, top: 80, behavior: 'smooth' }
+      return {
+        el: to.hash,
+        top: 80,
+        behavior: reduced ? undefined : 'smooth',
+      }
     }
-    return { top: 0, behavior: 'smooth' }
+    return { top: 0, behavior: reduced ? undefined : 'smooth' }
   },
 })
 
