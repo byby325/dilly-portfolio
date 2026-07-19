@@ -27,6 +27,7 @@
 - `src/components/home/ImageModal.test.ts` — modal keyboard, focus, and scroll-lock tests.
 - `src/views/Home.test.ts` — approved homepage copy, project-link, and layout contracts.
 - `src/components/Marquee.test.ts` — pause and reduced-motion tests.
+- `src/components/LottieAnimation.test.ts` — motion preference, reactive prop, failure, and cleanup tests.
 - `src/composables/useGsapEntrance.ts` — scoped, reduced-motion-aware GSAP lifecycle.
 - `src/composables/useGsapEntrance.test.ts` — animation bypass and cleanup tests.
 - `src/test/setup.ts` — DOM API mocks used by component tests.
@@ -1197,6 +1198,7 @@ git commit -m "feat: build strategic editorial homepage"
 - Modify: `src/components/Marquee.vue`
 - Create: `src/components/Marquee.test.ts`
 - Modify: `src/components/LottieAnimation.vue`
+- Create: `src/components/LottieAnimation.test.ts`
 
 - [ ] **Step 1: Write failing Marquee behavior tests**
 
