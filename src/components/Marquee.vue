@@ -26,8 +26,10 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const repeatedItems = computed(() => {
-  const arr: string[] = []
-  for (let i = 0; i < props.repeat; i++) arr.push(...props.items)
+  const arr: Array<{ item: string; repetition: number }> = []
+  for (let repetition = 0; repetition < props.repeat; repetition++) {
+    props.items.forEach((item) => arr.push({ item, repetition }))
+  }
   return arr
 })
 
@@ -38,23 +40,38 @@ const trackStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="marquee" role="presentation" aria-hidden="true">
-    <!-- Two tracks for seamless infinite scroll -->
-    <div class="marquee__track" :style="trackStyle">
+  <div
+    class="marquee"
+    role="region"
+    data-marquee
+    tabindex="0"
+    aria-label="Animated process stages; focus or hover to pause"
+  >
+    <div class="marquee__track" :style="trackStyle" role="list">
       <span
-        v-for="(item, i) in repeatedItems"
+        v-for="({ item, repetition }, i) in repeatedItems"
         :key="`a-${i}`"
-        :class="['inline-flex items-center px-6 whitespace-nowrap', itemClass]"
+        :class="[
+          'marquee__item inline-flex items-center px-6 whitespace-nowrap',
+          { 'marquee__item--duplicate': repetition > 0 },
+          itemClass,
+        ]"
+        :role="repetition === 0 ? 'listitem' : undefined"
+        :aria-hidden="repetition > 0 ? 'true' : undefined"
       >
         <slot :item="item" :index="i">{{ item }}</slot>
         <span v-if="separator" class="ml-6 opacity-40">{{ separator }}</span>
       </span>
     </div>
-    <div class="marquee__track" :style="trackStyle" aria-hidden="true">
+    <div
+      class="marquee__track marquee__track--duplicate"
+      :style="trackStyle"
+      aria-hidden="true"
+    >
       <span
-        v-for="(item, i) in repeatedItems"
+        v-for="({ item }, i) in repeatedItems"
         :key="`b-${i}`"
-        :class="['inline-flex items-center px-6 whitespace-nowrap', itemClass]"
+        :class="['marquee__item inline-flex items-center px-6 whitespace-nowrap', itemClass]"
       >
         <slot :item="item" :index="i">{{ item }}</slot>
         <span v-if="separator" class="ml-6 opacity-40">{{ separator }}</span>
@@ -62,3 +79,57 @@ const trackStyle = computed(() => ({
     </div>
   </div>
 </template>
+
+<style scoped>
+.marquee {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.marquee:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 4px;
+}
+
+.marquee__track {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 100%;
+  animation: marquee-motion linear infinite;
+}
+
+.marquee:hover .marquee__track,
+.marquee:focus-visible .marquee__track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-motion {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow: visible;
+  }
+
+  .marquee__track {
+    flex-wrap: wrap;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    animation: none;
+    transform: none;
+  }
+
+  .marquee__track--duplicate,
+  .marquee__item--duplicate {
+    display: none;
+  }
+}
+</style>
