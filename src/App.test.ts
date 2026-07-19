@@ -21,6 +21,23 @@ const Page = defineComponent({
 const mountedApps: VueWrapper[] = []
 type MediaQueryChangeListener = (event: MediaQueryListEvent) => void
 
+function createTransitionProbe(capturePageEnter: (handler: () => void) => void) {
+  return defineComponent({
+    props: {
+      name: String,
+    },
+    setup(
+      props,
+      { attrs, slots }: Pick<SetupContext, 'attrs' | 'slots'>,
+    ) {
+      if (props.name === 'page') {
+        capturePageEnter(attrs.onAfterEnter as () => void)
+      }
+      return () => slots.default?.()
+    },
+  })
+}
+
 function installDesktopBreakpoint() {
   const query = '(min-width: 768px)'
   let matches = false
@@ -115,19 +132,8 @@ afterEach(() => {
 describe('global navigation frame', () => {
   it('completes pending route scrolling from the page transition lifecycle', async () => {
     let afterPageEnter: (() => void) | undefined
-    const TransitionProbe = defineComponent({
-      props: {
-        name: String,
-      },
-      setup(
-        props,
-        { attrs, slots }: Pick<SetupContext, 'attrs' | 'slots'>,
-      ) {
-        if (props.name === 'page') {
-          afterPageEnter = attrs.onAfterEnter as () => void
-        }
-        return () => slots.default?.()
-      },
+    const TransitionProbe = createTransitionProbe((handler) => {
+      afterPageEnter = handler
     })
     const pending = waitForPageTransitionScroll('/', {
       el: '#selected-projects',
@@ -138,6 +144,51 @@ describe('global navigation frame', () => {
     expect(afterPageEnter).toBeTypeOf('function')
     afterPageEnter?.()
     await expect(pending).resolves.toEqual({ el: '#selected-projects' })
+  })
+
+  it('does not let a stale enter event complete the current route scroll', async () => {
+    let staleAfterEnter: (() => void) | undefined
+    const TransitionProbe = createTransitionProbe((handler) => {
+      staleAfterEnter ??= handler
+    })
+    const { router } = await mountApp('/', {
+      transition: TransitionProbe,
+    })
+    const staleHandler = staleAfterEnter
+
+    await router.push('/about')
+    await flushPromises()
+
+    const pending = waitForPageTransitionScroll('/about', {
+      el: '#profile',
+    })
+    let resolved = false
+    void pending.then(() => {
+      resolved = true
+    })
+
+    staleHandler?.()
+    await Promise.resolve()
+
+    expect(resolved).toBe(false)
+    cancelPendingPageTransitionScroll()
+    await expect(pending).resolves.toBe(false)
+  })
+
+  it('cancels a pending route scroll when the app unmounts', async () => {
+    const { wrapper } = await mountApp()
+    const pending = waitForPageTransitionScroll('/', {
+      el: '#selected-projects',
+    })
+    let result: unknown = 'pending'
+    void pending.then((position) => {
+      result = position
+    })
+
+    wrapper.unmount()
+    await Promise.resolve()
+
+    expect(result).toBe(false)
   })
 
   it('exposes the editorial navigation and the exact footer contact contract', async () => {

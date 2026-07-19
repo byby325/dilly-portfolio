@@ -2,7 +2,10 @@
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import Footer from './components/Footer.vue'
-import { completePageTransitionScroll } from './router/pageTransitionScroll'
+import {
+  cancelPendingPageTransitionScroll,
+  completePageTransitionScroll,
+} from './router/pageTransitionScroll'
 
 const router = useRouter()
 
@@ -101,8 +104,8 @@ const onDesktopBreakpointChange = (event: MediaQueryListEvent) => {
   if (event.matches && mobileMenuOpen.value) closeMobileMenu()
 }
 
-const handlePageTransitionComplete = () => {
-  completePageTransitionScroll(router.currentRoute.value.fullPath)
+const handlePageTransitionComplete = (fullPath: string) => {
+  completePageTransitionScroll(fullPath)
 }
 
 onMounted(() => {
@@ -119,6 +122,7 @@ onUnmounted(() => {
   desktopMediaQuery = null
   removeBeforeResolve()
   releasePageScroll()
+  cancelPendingPageTransitionScroll()
 })
 
 const navItems = [
@@ -237,7 +241,7 @@ const navClasses = computed(() => [
         <Transition
           name="page"
           mode="out-in"
-          @after-enter="handlePageTransitionComplete"
+          @after-enter="handlePageTransitionComplete(route.fullPath)"
         >
           <component :is="Component" :key="route.fullPath" />
         </Transition>
