@@ -212,7 +212,7 @@ const skills = {
               <div class="md:col-span-5">
                 <div class="flex flex-col gap-2.5">
                   <a
-                    href="mailto:byby325@gmail.com?subject=Hi%20Dilly%20%E2%80%94%20%5BProject%5D"
+                    href="mailto:byby325@gmail.com?subject=Hi%20Dilly%20%E2%80%94%20Speaking%2C%20consulting%2C%20or%20coffee%20chat"
                     class="btn btn-lg btn-primary justify-between w-full"
                   >
                     <span class="inline-flex items-center gap-2">
@@ -239,7 +239,7 @@ const skills = {
 
             <div class="hairline mt-8 mb-5" />
 
-            <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-sm">
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-sm">
               <div>
                 <dt class="text-[11px] uppercase tracking-[0.18em] text-primary-500">Tenure</dt>
                 <dd class="text-primary-900 font-medium mt-1">{{ titansoftPeriod }}</dd>
@@ -249,12 +249,8 @@ const skills = {
                 <dd class="text-primary-900 font-medium mt-1">Taipei, Taiwan</dd>
               </div>
               <div>
-                <dt class="text-[11px] uppercase tracking-[0.18em] text-primary-500">Remote</dt>
-                <dd class="text-primary-900 font-medium mt-1">GMT+8 ↔ flexible</dd>
-              </div>
-              <div>
-                <dt class="text-[11px] uppercase tracking-[0.18em] text-primary-500">Reply</dt>
-                <dd class="text-primary-900 font-medium mt-1">Within 24h</dd>
+                <dt class="text-[11px] uppercase tracking-[0.18em] text-primary-500">Conversations</dt>
+                <dd class="text-primary-900 font-medium mt-1">Speaking · Consulting · Coffee chat</dd>
               </div>
             </dl>
           </div>

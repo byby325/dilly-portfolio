@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import ProjectNavbar from '../components/ProjectNavbar.vue'
-
-const router = useRouter()
 
 // 定義專案頁面中的導航項目
 const navItems = [
@@ -16,10 +14,6 @@ const navItems = [
   { id: 'usability-testing', title: '使用性測試' },
   { id: 'project-reflection', title: '反思與結論' }
 ];
-
-function backToHome() {
-  router.push({ path: '/', hash: '#selected-projects' })
-}
 </script>
 
 <template>
@@ -816,9 +810,8 @@ function backToHome() {
 
       <!-- Back to project -->
       <div class="flex justify-between items-center pt-6 md:pt-8 border-t border-gray-300 mt-8 md:mt-12">
-        <RouterLink to="/"
-          class="text-primary-600 hover:text-primary-900 transition-colors font-medium flex items-center"
-          @click="backToHome">
+        <RouterLink to="/#selected-projects"
+          class="text-primary-600 hover:text-primary-900 transition-colors font-medium flex items-center">
           ← Back to Projects
         </RouterLink>
       </div>

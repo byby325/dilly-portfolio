@@ -7,7 +7,7 @@ interface SideProject {
   name: string
   description: string
   cover: ResponsiveImage
-  images: ResponsiveImage[]
+  images: ModalImage[]
 }
 
 interface ResponsiveImage {
@@ -17,6 +17,10 @@ interface ResponsiveImage {
   sizes: string
   width: number
   height: number
+}
+
+interface ModalImage extends ResponsiveImage {
+  alt: string
 }
 
 interface GalleryImage extends ResponsiveImage {
@@ -71,15 +75,43 @@ const uiDimensions: Record<string, [number, number]> = {
   'ui-reserve06': [2505, 1670],
 }
 
+const uiImageAlts: Record<string, string> = {
+  'ui-reserve01': 'Moo Hostel single-room details with guest name and phone booking fields',
+  'ui-reserve02': 'Moo Hostel room type grid comparing occupancy and nightly prices',
+  'ui-reserve03': 'Moo Hostel single-room details with an empty guest booking form',
+  'ui-reserve04': 'Moo Hostel amenities list beside date and guest booking controls',
+  'ui-reserve05': 'Moo Hostel booking form with selected stay dates in the calendar',
+  'ui-reserve06': 'Moo Hostel reservation success confirmation dialog',
+  'ui-pomodoro01': 'Pomodoro dashboard with to-do list and a ready 25-minute focus timer',
+  'ui-pomodoro02': 'Pomodoro dashboard with an active 15-minute focus countdown',
+  'ui-pomodoro03': 'Pomodoro dashboard with a green two-minute break countdown',
+  'ui-pomodoro04': 'Pomodoro task view separating current, pending, and completed items',
+  'ui-pomodoro05': 'Pomodoro analytics view with weekly task and focus-session totals',
+  'ui-pomodoro06': 'Pomodoro settings view for work and break notification sounds',
+  'ui-coffee01': 'Cafnnect home page with a featured coffee-shop banner',
+  'ui-coffee02': 'Cafnnect directory comparing four featured coffee shops',
+  'ui-coffee03': 'Cafnnect coffee-shop profile with venue details and opening hours',
+  'ui-coffee04': 'Cafnnect menu comparing cappuccino, iced coffee, and mocha drinks',
+  'ui-payment01': 'Responsive checkout showing credit card, ATM, barcode, and QR payment options',
+  'ui-payment02': 'Responsive checkout with credit card selected as the payment method',
+  'ui-payment03': 'Responsive checkout showing empty credit-card detail fields',
+  'ui-payment04': 'Responsive checkout showing completed credit-card details',
+  'ui-payment05': 'Responsive checkout showing validation errors in credit-card details',
+  'ui-payment06': 'Responsive checkout payment-complete confirmation',
+}
+
 const uiImage = (name: string) => {
   const [width, height] = uiDimensions[name]
-  return responsiveImage(
-    'ui-design',
-    name,
-    width,
-    height,
-    '(min-width: 1200px) 576px, (min-width: 768px) calc((100vw - 2rem) / 2), calc(100vw - 2rem)',
-  )
+  return {
+    ...responsiveImage(
+      'ui-design',
+      name,
+      width,
+      height,
+      '(min-width: 1200px) 576px, (min-width: 768px) calc((100vw - 2rem) / 2), calc(100vw - 2rem)',
+    ),
+    alt: uiImageAlts[name],
+  }
 }
 
 const gallerySizes =

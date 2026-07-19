@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import {
   defineComponent,
@@ -130,6 +132,52 @@ afterEach(() => {
 })
 
 describe('global navigation frame', () => {
+  it('bypasses document view transitions when reduced motion is requested', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === '(prefers-reduced-motion: reduce)',
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList,
+    )
+    const startViewTransition = vi.fn()
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: startViewTransition,
+    })
+    const { router } = await mountApp()
+
+    await router.push('/about')
+    await flushPromises()
+    await router.push('/experience')
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/experience')
+    expect(startViewTransition).not.toHaveBeenCalled()
+  })
+
+  it('explicitly disables root view-transition pseudo-element animation for reduced motion', () => {
+    const css = readFileSync(
+      resolve(process.cwd(), 'src/assets/base.css'),
+      'utf8',
+    )
+    const reducedMotionStart = css.indexOf(
+      '@media (prefers-reduced-motion: reduce)',
+    )
+    const reducedMotionEnd = css.indexOf('/* ===', reducedMotionStart)
+    const reducedMotionBlock = css.slice(reducedMotionStart, reducedMotionEnd)
+
+    expect(reducedMotionBlock).toMatch(/::view-transition-old\(root\)/)
+    expect(reducedMotionBlock).toMatch(/::view-transition-new\(root\)/)
+    expect(reducedMotionBlock).toMatch(/animation:\s*none\s*!important/)
+  })
+
   it('completes pending route scrolling from the page transition lifecycle', async () => {
     let afterPageEnter: (() => void) | undefined
     const TransitionProbe = createTransitionProbe((handler) => {

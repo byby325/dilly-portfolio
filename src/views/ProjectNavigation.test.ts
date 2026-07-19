@@ -1,78 +1,113 @@
-import { shallowMount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { defineComponent } from 'vue'
+import {
+  createMemoryHistory,
+  createRouter,
+  type Router,
+} from 'vue-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import ProjectA from './ProjectA.vue'
 import ProjectB from './ProjectB.vue'
 import ProjectC from './ProjectC.vue'
 import ProjectD from './ProjectD.vue'
 
-const push = vi.fn()
-
-vi.mock('vue-router', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('vue-router')>()
-
-  return {
-    ...actual,
-    useRouter: () => ({ push }),
-  }
-})
+const EmptyPage = defineComponent({ template: '<main />' })
 
 const projects = [
-  { component: ProjectA, returnLabel: '← Back to Projects' },
-  { component: ProjectB, returnLabel: 'All Projects' },
-  { component: ProjectC, returnLabel: '← Back to Projects' },
-  { component: ProjectD, returnLabel: '← Back to Projects' },
+  { component: ProjectA, path: '/project/moodzine' },
+  { component: ProjectB, path: '/project/firefoxlite' },
+  { component: ProjectC, path: '/project/iotion' },
+  { component: ProjectD, path: '/project/blossom' },
 ] as const
 
 const wrappers: VueWrapper[] = []
 
-beforeEach(() => {
-  push.mockReset()
-})
+async function mountProject(
+  component: (typeof projects)[number]['component'],
+  path: string,
+) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: EmptyPage },
+      { path: '/project/moodzine', component: EmptyPage },
+      { path: '/project/firefoxlite', component: EmptyPage },
+      { path: '/project/iotion', component: EmptyPage },
+      { path: '/project/blossom', component: EmptyPage },
+    ],
+  })
+  await router.push(path)
+  await router.isReady()
+
+  const wrapper = mount(component, {
+    global: {
+      plugins: [router],
+      stubs: { ProjectNavbar: true },
+      directives: { reveal: {} },
+    },
+  })
+  wrappers.push(wrapper)
+  return { router, wrapper }
+}
+
+async function expectModifiedClickKeepsCurrentRoute(
+  router: Router,
+  link: ReturnType<VueWrapper['get']>,
+  modifier: 'metaKey' | 'ctrlKey',
+  originalPath: string,
+) {
+  await link.trigger('click', { [modifier]: true })
+  await flushPromises()
+  expect(router.currentRoute.value.fullPath).toBe(originalPath)
+}
 
 afterEach(() => {
   wrappers.splice(0).forEach((wrapper) => wrapper.unmount())
-  vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
-describe.each(projects)('$component.__name return navigation', ({ component, returnLabel }) => {
-  it('routes directly to the selected projects hash without timer or DOM scrolling', async () => {
-    vi.useFakeTimers()
-    const setTimeoutSpy = vi.spyOn(window, 'setTimeout')
-    const getElementByIdSpy = vi.spyOn(document, 'getElementById')
-    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
-    const wrapper = shallowMount(component, {
-      global: {
-        stubs: {
-          ProjectNavbar: true,
-          RouterLink: {
-            emits: ['click'],
-            template: '<a href="#" @click.prevent="$emit(\'click\')"><slot /></a>',
-          },
-        },
-        directives: {
-          reveal: {},
-        },
-      },
-    })
-    wrappers.push(wrapper)
+describe.each(projects)('$component.__name project-return navigation', ({ component, path }) => {
+  it('uses native hash links at both the header and footer', async () => {
+    const { wrapper } = await mountProject(component, path)
+    const returnLinks = wrapper.findAll<HTMLAnchorElement>(
+      'a[href="/#selected-projects"]',
+    )
 
-    const returnLink = wrapper
-      .findAll('a')
-      .find((link) => link.text().trim() === returnLabel)
-    expect(returnLink).toBeDefined()
+    expect(returnLinks).toHaveLength(2)
+    expect(returnLinks[0].text()).toMatch(/All projects/i)
+    expect(returnLinks[1].text()).toMatch(/Back to Projects|All Projects/i)
+  })
 
-    setTimeoutSpy.mockClear()
-    getElementByIdSpy.mockClear()
-    scrollToSpy.mockClear()
-    await returnLink!.trigger('click')
-    const returnTimerCalls = setTimeoutSpy.mock.calls.length
-    vi.runAllTimers()
+  it('navigates an ordinary click to the selected-projects hash', async () => {
+    const { router, wrapper } = await mountProject(component, path)
+    const footerReturnLink = wrapper.findAll<HTMLAnchorElement>(
+      'a[href="/#selected-projects"]',
+    )[1]
 
-    expect(push).toHaveBeenCalledTimes(1)
-    expect(push).toHaveBeenCalledWith({ path: '/', hash: '#selected-projects' })
-    expect(returnTimerCalls).toBe(0)
-    expect(getElementByIdSpy).not.toHaveBeenCalled()
-    expect(scrollToSpy).not.toHaveBeenCalled()
+    await footerReturnLink.trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.fullPath).toBe('/#selected-projects')
+  })
+
+  it('preserves native Cmd- and Ctrl-click behavior without changing the current route', async () => {
+    const { router, wrapper } = await mountProject(component, path)
+    const footerReturnLink = wrapper.findAll<HTMLAnchorElement>(
+      'a[href="/#selected-projects"]',
+    )[1]
+
+    await expectModifiedClickKeepsCurrentRoute(
+      router,
+      footerReturnLink,
+      'metaKey',
+      path,
+    )
+    await expectModifiedClickKeepsCurrentRoute(
+      router,
+      footerReturnLink,
+      'ctrlKey',
+      path,
+    )
   })
 })

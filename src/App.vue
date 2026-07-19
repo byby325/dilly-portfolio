@@ -72,6 +72,12 @@ const removeBeforeResolve = router.beforeResolve((_to, _from, next) => {
     started = true
     return next()
   }
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return next()
+  }
   if (typeof document !== 'undefined' && document.startViewTransition) {
     document.startViewTransition(() => next())
   } else {

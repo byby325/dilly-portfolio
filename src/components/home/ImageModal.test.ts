@@ -6,21 +6,34 @@ import ImageModal from './ImageModal.vue'
 
 const wrappers: VueWrapper[] = []
 
+interface TestModalImage {
+  id: string
+  src: string
+  alt: string
+  srcset?: string
+  sizes?: string
+  width?: number
+  height?: number
+}
+
+const defaultImages: TestModalImage[] = [
+  {
+    id: 'booking-form',
+    src: '/screen-1.jpg',
+    alt: 'Hostel room details beside the guest booking form',
+  },
+  {
+    id: 'room-list',
+    src: '/screen-2.jpg',
+    alt: 'Hostel room type and nightly price comparison grid',
+  },
+]
+
 function mountModal(
   props: {
     open: boolean
     title?: string
-    images?: Array<
-      | string
-      | {
-          id: string
-          src: string
-          srcset?: string
-          sizes?: string
-          width?: number
-          height?: number
-        }
-    >
+    images?: TestModalImage[]
   } = { open: true },
 ) {
   const mountTarget = document.createElement('div')
@@ -30,7 +43,7 @@ function mountModal(
     attachTo: mountTarget,
     props: {
       title: 'Online Reservation',
-      images: ['/screen-1.jpg', '/screen-2.jpg'],
+      images: defaultImages,
       ...props,
     },
   })
@@ -341,7 +354,12 @@ describe('ImageModal', () => {
     await settleFocus()
     expect(
       Array.from(document.body.querySelectorAll('img')).map((image) => image.alt),
-    ).toEqual(['Online Reservation screen 1', 'Online Reservation screen 2'])
+    ).toEqual(defaultImages.map((image) => image.alt))
+    expect(
+      Array.from(document.body.querySelectorAll('img')).every(
+        (image) => !/\bscreen\s+\d+\b/i.test(image.alt),
+      ),
+    ).toBe(true)
 
     await wrapper.setProps({ open: false })
     await settleFocus()
@@ -372,14 +390,17 @@ describe('ImageModal', () => {
 
     expect(firstFigure?.querySelector('img')).toBeNull()
     expect(firstFigure?.querySelector('[role="status"]')?.textContent?.trim()).toBe(
-      'Online Reservation screen 1 is unavailable.',
+      'Hostel room details beside the guest booking form is unavailable.',
     )
   })
 
   it('tracks failed images by stable URL when image props are reordered or replaced', async () => {
     const wrapper = mountModal({
       open: true,
-      images: ['/failed.jpg', '/other.jpg'],
+      images: [
+        { id: 'failed', src: '/failed.jpg', alt: 'Failed booking form' },
+        { id: 'other', src: '/other.jpg', alt: 'Other booking form' },
+      ],
     })
     await settleFocus()
     document
@@ -388,7 +409,12 @@ describe('ImageModal', () => {
       ?.dispatchEvent(new Event('error'))
     await nextTick()
 
-    await wrapper.setProps({ images: ['/new.jpg', '/failed.jpg'] })
+    await wrapper.setProps({
+      images: [
+        { id: 'new', src: '/new.jpg', alt: 'New booking form' },
+        { id: 'failed', src: '/failed.jpg', alt: 'Failed booking form' },
+      ],
+    })
     await nextTick()
 
     expect(document.body.querySelector('img[src="/new.jpg"]')).not.toBeNull()
@@ -397,13 +423,13 @@ describe('ImageModal', () => {
       Array.from(document.body.querySelectorAll('[role="status"]')).map(
         (status) => status.textContent?.trim(),
       ),
-    ).toEqual(['Online Reservation screen 2 is unavailable.'])
+    ).toEqual(['Failed booking form is unavailable.'])
   })
 
   it('shows a replacement URL when an object image keeps the same id', async () => {
     const wrapper = mountModal({
       open: true,
-      images: [{ id: 'screen', src: '/old.jpg' }],
+      images: [{ id: 'screen', src: '/old.jpg', alt: 'Old payment form' }],
     })
     await settleFocus()
     document
@@ -413,7 +439,9 @@ describe('ImageModal', () => {
     await nextTick()
 
     await wrapper.setProps({
-      images: [{ id: 'screen', src: '/replacement.jpg' }],
+      images: [
+        { id: 'screen', src: '/replacement.jpg', alt: 'Replacement payment form' },
+      ],
     })
     await nextTick()
 

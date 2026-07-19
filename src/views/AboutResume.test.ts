@@ -60,4 +60,30 @@ describe('Experience contact purpose', () => {
       /Available for SaaS product collaborations|Hiring a senior product designer|Open to opportunities|full-time SaaS product roles|Let's get the kick-off scheduled/i,
     )
   })
+
+  it('uses purpose-specific contact details without availability or response-time claims', () => {
+    const wrapper = mountView(Resume)
+    const contactCard = wrapper.get('.resume .mt-14.relative.card')
+    const email = contactCard.get<HTMLAnchorElement>('a[href^="mailto:"]')
+    const details = contactCard.findAll('dl > div').map((item) => ({
+      term: item.get('dt').text(),
+      description: item.get('dd').text(),
+    }))
+
+    expect(email.attributes('href')).toBe(
+      'mailto:byby325@gmail.com?subject=Hi%20Dilly%20%E2%80%94%20Speaking%2C%20consulting%2C%20or%20coffee%20chat',
+    )
+    expect(email.attributes('href')).not.toContain('%5BProject%5D')
+    expect(details).toEqual([
+      { term: 'Tenure', description: expect.stringMatching(/^\d+ 年 \d+ 個月$/) },
+      { term: 'Based in', description: 'Taipei, Taiwan' },
+      {
+        term: 'Conversations',
+        description: 'Speaking · Consulting · Coffee chat',
+      },
+    ])
+    expect(contactCard.text()).not.toMatch(
+      /Remote|GMT\+8|flexible|Reply|Within 24h|availability|response time/i,
+    )
+  })
 })

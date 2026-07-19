@@ -60,6 +60,39 @@ const expectedPhotographyMedia = [
   },
 ] as const
 
+const expectedSideProjectAlts = [
+  [
+    'Moo Hostel single-room details with guest name and phone booking fields',
+    'Moo Hostel room type grid comparing occupancy and nightly prices',
+    'Moo Hostel single-room details with an empty guest booking form',
+    'Moo Hostel amenities list beside date and guest booking controls',
+    'Moo Hostel booking form with selected stay dates in the calendar',
+    'Moo Hostel reservation success confirmation dialog',
+  ],
+  [
+    'Pomodoro dashboard with to-do list and a ready 25-minute focus timer',
+    'Pomodoro dashboard with an active 15-minute focus countdown',
+    'Pomodoro dashboard with a green two-minute break countdown',
+    'Pomodoro task view separating current, pending, and completed items',
+    'Pomodoro analytics view with weekly task and focus-session totals',
+    'Pomodoro settings view for work and break notification sounds',
+  ],
+  [
+    'Cafnnect home page with a featured coffee-shop banner',
+    'Cafnnect directory comparing four featured coffee shops',
+    'Cafnnect coffee-shop profile with venue details and opening hours',
+    'Cafnnect menu comparing cappuccino, iced coffee, and mocha drinks',
+  ],
+  [
+    'Responsive checkout showing credit card, ATM, barcode, and QR payment options',
+    'Responsive checkout with credit card selected as the payment method',
+    'Responsive checkout showing empty credit-card detail fields',
+    'Responsive checkout showing completed credit-card details',
+    'Responsive checkout showing validation errors in credit-card details',
+    'Responsive checkout payment-complete confirmation',
+  ],
+] as const
+
 afterEach(() => {
   wrappers.splice(0).forEach((wrapper) => wrapper.unmount())
   document.documentElement.style.overflow = ''
@@ -218,5 +251,34 @@ describe('SideWorkGallery', () => {
       expect(image.width).toBeGreaterThan(0)
       expect(image.height).toBeGreaterThan(0)
     })
+  })
+
+  it('gives every modal screen a content-specific alt instead of an order-only label', async () => {
+    const wrapper = mount(SideWorkGallery, { attachTo: document.body })
+    wrappers.push(wrapper)
+    const projectButtons = wrapper.findAll<HTMLButtonElement>(
+      '.side-projects__grid > button',
+    )
+
+    for (const [projectIndex, expectedAlts] of expectedSideProjectAlts.entries()) {
+      await projectButtons[projectIndex].trigger('click')
+      await nextTick()
+      await nextTick()
+
+      const alts = Array.from(
+        document.body.querySelectorAll<HTMLImageElement>(
+          '[role="dialog"] .image-viewer__images img',
+        ),
+      ).map((image) => image.alt)
+      expect(alts).toEqual(expectedAlts)
+      expect(alts.every((alt) => !/\bscreen\s+\d+\b/i.test(alt))).toBe(true)
+
+      document.body
+        .querySelector<HTMLButtonElement>(
+          '[role="dialog"] button[aria-label="Close image viewer"]',
+        )
+        ?.click()
+      await nextTick()
+    }
   })
 })

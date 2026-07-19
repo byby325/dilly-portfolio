@@ -61,17 +61,15 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 const props = defineProps<{
   open: boolean
   title: string
-  images: Array<
-    | string
-    | {
-        id: string
-        src: string
-        srcset?: string
-        sizes?: string
-        width?: number
-        height?: number
-      }
-  >
+  images: Array<{
+    id: string
+    src: string
+    alt: string
+    srcset?: string
+    sizes?: string
+    width?: number
+    height?: number
+  }>
 }>()
 
 const emit = defineEmits<{
@@ -85,17 +83,18 @@ const failedImages = ref(new Set<string>())
 let active = false
 
 const imageKey = (image: (typeof props.images)[number]) =>
-  typeof image === 'string' ? image : `${image.id}:${image.src}`
+  `${image.id}:${image.src}`
 const imageSource = (image: (typeof props.images)[number]) =>
-  typeof image === 'string' ? image : image.src
+  image.src
+const imageAlt = (image: (typeof props.images)[number]) => image.alt
 const imageSrcset = (image: (typeof props.images)[number]) =>
-  typeof image === 'string' ? undefined : image.srcset
+  image.srcset
 const imageSizes = (image: (typeof props.images)[number]) =>
-  typeof image === 'string' ? undefined : image.sizes
+  image.sizes
 const imageWidth = (image: (typeof props.images)[number]) =>
-  typeof image === 'string' ? undefined : image.width
+  image.width
 const imageHeight = (image: (typeof props.images)[number]) =>
-  typeof image === 'string' ? undefined : image.height
+  image.height
 
 const focusableSelector = [
   'a[href]',
@@ -229,7 +228,7 @@ onBeforeUnmount(deactivate)
         </header>
 
         <div class="image-viewer__images">
-          <figure v-for="(image, index) in images" :key="imageKey(image)">
+          <figure v-for="image in images" :key="imageKey(image)">
             <img
               v-if="!failedImages.has(imageKey(image))"
               :src="imageSource(image)"
@@ -237,13 +236,13 @@ onBeforeUnmount(deactivate)
               :sizes="imageSizes(image)"
               :width="imageWidth(image)"
               :height="imageHeight(image)"
-              :alt="`${title} screen ${index + 1}`"
+              :alt="imageAlt(image)"
               loading="lazy"
               decoding="async"
               @error="markImageFailed(image)"
             />
             <p v-else role="status">
-              {{ title }} screen {{ index + 1 }} is unavailable.
+              {{ imageAlt(image) }} is unavailable.
             </p>
           </figure>
         </div>

@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import ProjectNavbar from '../components/ProjectNavbar.vue'
-
-const router = useRouter()
 
 // 定義專案頁面中的導航項目
 const navItems = [
@@ -15,10 +13,6 @@ const navItems = [
   { id: 'demonstration', title: '原型展示' },
   { id: 'conclusion', title: '結論' }
 ]
-
-function backToHome() {
-  router.push({ path: '/', hash: '#selected-projects' })
-}
 </script>
 
 <template>
@@ -544,9 +538,8 @@ function backToHome() {
           ← MOODZiNE
         </RouterLink>
         <RouterLink
-          to="/"
+          to="/#selected-projects"
           class="text-primary-600 hover:text-primary-900 transition-colors font-medium"
-          @click="backToHome"
         >
           All Projects
         </RouterLink>
