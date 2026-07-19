@@ -91,7 +91,10 @@ describe('SideWorkGallery', () => {
     )
 
     expect(projectButtons).toHaveLength(4)
-    expect(projectButtons.map((button) => button.get('h3').text())).toEqual([
+    expect(projectButtons.every((button) => !button.find('h3').exists())).toBe(true)
+    expect(
+      projectButtons.map((button) => button.get('.side-project__title').text()),
+    ).toEqual([
       'Online Reservation',
       'Pomodoro Timer',
       'Coffee Shop',
@@ -103,6 +106,25 @@ describe('SideWorkGallery', () => {
       'Website & ordering',
       'Mobile payment UI',
     ])
+  })
+
+  it('provides optimized responsive sources and intrinsic dimensions', () => {
+    const wrapper = mount(SideWorkGallery, { attachTo: document.body })
+    wrappers.push(wrapper)
+    const images = wrapper.findAll<HTMLImageElement>(
+      '.side-project__media img, .visual-work img, .photography img',
+    )
+
+    expect(images).toHaveLength(16)
+    images.forEach((image) => {
+      expect(image.attributes('src')).toMatch(/optimized\/.+-1280\.webp$/)
+      expect(image.attributes('srcset')).toMatch(
+        /optimized\/.+-640\.webp 640w, .+optimized\/.+-1280\.webp 1280w$/,
+      )
+      expect(image.attributes('sizes')).toBeTruthy()
+      expect(Number(image.attributes('width'))).toBeGreaterThan(0)
+      expect(Number(image.attributes('height'))).toBeGreaterThan(0)
+    })
   })
 
   it('describes every visual and photography image with meaningful alt text and captions', () => {
@@ -157,5 +179,14 @@ describe('SideWorkGallery', () => {
     expect(dialog).not.toBeNull()
     expect(dialog?.querySelector('h2')?.textContent).toBe('Pomodoro Timer')
     expect(document.body.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+    const modalImages = Array.from(dialog?.querySelectorAll('img') ?? [])
+    expect(modalImages).toHaveLength(6)
+    modalImages.forEach((image) => {
+      expect(image.src).toMatch(/optimized\/.+-1280\.webp$/)
+      expect(image.srcset).toContain('-640.webp 640w')
+      expect(image.sizes).toBeTruthy()
+      expect(image.width).toBeGreaterThan(0)
+      expect(image.height).toBeGreaterThan(0)
+    })
   })
 })

@@ -18,7 +18,8 @@
     "test": "vitest",
     "test:run": "vitest run --passWithNoTests",
     "check": "npm run lint && npm run type-check && npm run test:run && npm run build",
-    "optimize:home-images": "node scripts/optimize-home-images.mjs"
+    "optimize:home-images": "node scripts/optimize-home-images.mjs",
+    "optimize:side-work-images": "node scripts/optimize-side-work-images.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.0",

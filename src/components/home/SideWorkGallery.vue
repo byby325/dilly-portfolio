@@ -6,19 +6,84 @@ import ImageModal from './ImageModal.vue'
 interface SideProject {
   name: string
   description: string
-  cover: string
-  images: string[]
+  cover: ResponsiveImage
+  images: ResponsiveImage[]
 }
 
-interface GalleryImage {
+interface ResponsiveImage {
   id: string
   src: string
+  srcset: string
+  sizes: string
+  width: number
+  height: number
+}
+
+interface GalleryImage extends ResponsiveImage {
   alt: string
   caption: string
 }
 
-const uiImage = (name: string) =>
-  new URL(`../../assets/images/ui-design/${name}.jpg`, import.meta.url).href
+const responsiveImage = (
+  folder: 'ui-design' | 'visual-design' | 'photography',
+  name: string,
+  width: number,
+  height: number,
+  sizes: string,
+): ResponsiveImage => {
+  const source = (targetWidth: 640 | 1280) =>
+    new URL(
+      `../../assets/images/${folder}/optimized/${name}-${targetWidth}.webp`,
+      import.meta.url,
+    ).href
+  return {
+    id: name,
+    src: source(1280),
+    srcset: `${source(640)} 640w, ${source(1280)} 1280w`,
+    sizes,
+    width,
+    height,
+  }
+}
+
+const uiDimensions: Record<string, [number, number]> = {
+  'ui-coffee01': [5989, 3992],
+  'ui-coffee02': [5989, 3992],
+  'ui-coffee03': [5989, 3992],
+  'ui-coffee04': [5989, 3992],
+  'ui-payment01': [1882, 1106],
+  'ui-payment02': [1882, 1106],
+  'ui-payment03': [1882, 1106],
+  'ui-payment04': [1882, 1106],
+  'ui-payment05': [1882, 1106],
+  'ui-payment06': [1882, 1106],
+  'ui-pomodoro01': [3840, 2160],
+  'ui-pomodoro02': [3840, 2160],
+  'ui-pomodoro03': [3840, 2160],
+  'ui-pomodoro04': [3840, 2160],
+  'ui-pomodoro05': [3840, 2160],
+  'ui-pomodoro06': [3840, 2160],
+  'ui-reserve01': [4404, 2936],
+  'ui-reserve02': [2505, 1670],
+  'ui-reserve03': [2505, 1670],
+  'ui-reserve04': [2505, 1670],
+  'ui-reserve05': [2505, 1670],
+  'ui-reserve06': [2505, 1670],
+}
+
+const uiImage = (name: string) => {
+  const [width, height] = uiDimensions[name]
+  return responsiveImage(
+    'ui-design',
+    name,
+    width,
+    height,
+    '(min-width: 768px) 50vw, 100vw',
+  )
+}
+
+const gallerySizes =
+  '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
 
 const sideProjects: SideProject[] = [
   {
@@ -75,56 +140,68 @@ const sideProjects: SideProject[] = [
 
 const visualImages: GalleryImage[] = [
   {
-    id: 'editorial-newspaper',
-    src: new URL(
-      '../../assets/images/visual-design/visual01.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'visual-design',
+      'visual01',
+      2212,
+      1472,
+      gallerySizes,
+    ),
     alt: 'Folded editorial newspaper with bold Chinese typography',
     caption: 'Editorial newspaper study',
   },
   {
-    id: 'museum-editorial',
-    src: new URL(
-      '../../assets/images/visual-design/visual02.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'visual-design',
+      'visual02',
+      2212,
+      1472,
+      gallerySizes,
+    ),
     alt: 'Folded Basis of Art and Design editorial poster with Chinese typography',
     caption: 'Basis of Art and Design editorial poster',
   },
   {
-    id: 'geometric-publication',
-    src: new URL(
-      '../../assets/images/visual-design/visual03.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'visual-design',
+      'visual03',
+      2212,
+      1472,
+      gallerySizes,
+    ),
     alt: 'Front and back cover of A Crash Course in Design with geometric forms',
     caption: 'A Crash Course in Design book cover',
   },
   {
-    id: 'wildlife-identity',
-    src: new URL(
-      '../../assets/images/visual-design/visual04.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'visual-design',
+      'visual04',
+      4608,
+      2592,
+      gallerySizes,
+    ),
     alt: 'Round illustrated wildlife badge and packaging set',
     caption: 'Wildlife identity study',
   },
   {
-    id: 'mobile-interface-identity',
-    src: new URL(
-      '../../assets/images/visual-design/visual05.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'visual-design',
+      'visual05',
+      2212,
+      1476,
+      gallerySizes,
+    ),
     alt: 'Mobile application identity and interface presentation board',
     caption: 'Mobile interface identity study',
   },
   {
-    id: 'beverage-packaging',
-    src: new URL(
-      '../../assets/images/visual-design/visual06.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'visual-design',
+      'visual06',
+      2212,
+      1476,
+      gallerySizes,
+    ),
     alt: 'Two numbered beverage bottles with botanical styling',
     caption: 'Beverage packaging study',
   },
@@ -132,56 +209,68 @@ const visualImages: GalleryImage[] = [
 
 const photographyImages: GalleryImage[] = [
   {
-    id: 'iridescent-still-life',
-    src: new URL(
-      '../../assets/images/photography/photography01.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'photography',
+      'photography01',
+      5687,
+      3791,
+      gallerySizes,
+    ),
     alt: 'Iridescent glass object among dried leaves',
     caption: 'Iridescent still life',
   },
   {
-    id: 'coffee-workspace',
-    src: new URL(
-      '../../assets/images/photography/photography02.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'photography',
+      'photography02',
+      2514,
+      1678,
+      gallerySizes,
+    ),
     alt: 'Overhead coffee workspace with cups, notebook, and laptop',
     caption: 'Coffee workspace still life',
   },
   {
-    id: 'beer-and-food',
-    src: new URL(
-      '../../assets/images/photography/photography03.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'photography',
+      'photography03',
+      2516,
+      1678,
+      gallerySizes,
+    ),
     alt: 'Craft beer, bread, and snack still life',
     caption: 'Beer and food still life',
   },
   {
-    id: 'floral-glassware',
-    src: new URL(
-      '../../assets/images/photography/photography04.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'photography',
+      'photography04',
+      5005,
+      3337,
+      gallerySizes,
+    ),
     alt: 'Decorated glassware and flowers on a white set',
     caption: 'Floral glassware still life',
   },
   {
-    id: 'perfume-product',
-    src: new URL(
-      '../../assets/images/photography/photography05.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'photography',
+      'photography05',
+      2265,
+      3397,
+      gallerySizes,
+    ),
     alt: 'Perfume bottle against a coral light',
     caption: 'Perfume product study',
   },
   {
-    id: 'beer-product',
-    src: new URL(
-      '../../assets/images/photography/photography06.jpg',
-      import.meta.url,
-    ).href,
+    ...responsiveImage(
+      'photography',
+      'photography06',
+      2616,
+      3925,
+      gallerySizes,
+    ),
     alt: 'Beer bottle and filled glass against teal light',
     caption: 'Beer product study',
   },
@@ -234,7 +323,11 @@ const markGalleryImageFailed = (imageId: string) => {
             <span class="side-project__media">
               <img
                 v-if="!failedCovers.has(project.name)"
-                :src="project.cover"
+                :src="project.cover.src"
+                :srcset="project.cover.srcset"
+                :sizes="project.cover.sizes"
+                :width="project.cover.width"
+                :height="project.cover.height"
                 :alt="`${project.name} interface preview`"
                 loading="lazy"
                 decoding="async"
@@ -245,9 +338,11 @@ const markGalleryImageFailed = (imageId: string) => {
               </span>
             </span>
             <span class="side-project__copy">
-              <h3>{{ project.name }}</h3>
+              <span class="side-project__title">{{ project.name }}</span>
               <p>{{ project.description }}</p>
-              <span aria-hidden="true">View screens →</span>
+              <span class="side-project__action" aria-hidden="true">
+                View screens →
+              </span>
             </span>
           </button>
         </div>
@@ -268,6 +363,10 @@ const markGalleryImageFailed = (imageId: string) => {
             <img
               v-if="!failedGalleryImages.has(image.id)"
               :src="image.src"
+              :srcset="image.srcset"
+              :sizes="image.sizes"
+              :width="image.width"
+              :height="image.height"
               :alt="image.alt"
               loading="lazy"
               decoding="async"
@@ -296,6 +395,10 @@ const markGalleryImageFailed = (imageId: string) => {
             <img
               v-if="!failedGalleryImages.has(image.id)"
               :src="image.src"
+              :srcset="image.srcset"
+              :sizes="image.sizes"
+              :width="image.width"
+              :height="image.height"
               :alt="image.alt"
               loading="lazy"
               decoding="async"
@@ -396,7 +499,7 @@ const markGalleryImageFailed = (imageId: string) => {
   padding: 1.25rem 0;
 }
 
-.side-project__copy h3 {
+.side-project__title {
   margin: 0;
   color: #111111;
   font-size: clamp(1.4rem, 3vw, 2rem);
@@ -413,7 +516,7 @@ const markGalleryImageFailed = (imageId: string) => {
   line-height: 1.5;
 }
 
-.side-project__copy > span {
+.side-project__action {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
@@ -490,7 +593,7 @@ const markGalleryImageFailed = (imageId: string) => {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .side-project__copy > span {
+  .side-project__action {
     grid-column: 1;
     grid-row: auto;
     justify-self: start;

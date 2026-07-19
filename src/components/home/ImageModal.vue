@@ -1,5 +1,58 @@
 <script lang="ts">
 let imageModalInstance = 0
+
+interface ModalOwner {
+  focus: () => void
+  keydown: (event: KeyboardEvent) => void
+}
+
+const modalStack: ModalOwner[] = []
+let baseFocus: HTMLElement | null = null
+let baseHtmlOverflow = ''
+let baseBodyOverflow = ''
+
+const onModalStackKeydown = (event: KeyboardEvent) => {
+  modalStack[modalStack.length - 1]?.keydown(event)
+}
+
+const acquireModal = (owner: ModalOwner) => {
+  if (modalStack.includes(owner)) return
+  if (modalStack.length === 0) {
+    baseFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    baseHtmlOverflow = document.documentElement.style.overflow
+    baseBodyOverflow = document.body.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onModalStackKeydown)
+  }
+  modalStack.push(owner)
+}
+
+const releaseModal = (owner: ModalOwner) => {
+  const index = modalStack.indexOf(owner)
+  if (index === -1) return
+  const wasTop = index === modalStack.length - 1
+  modalStack.splice(index, 1)
+
+  if (modalStack.length > 0) {
+    if (wasTop) modalStack[modalStack.length - 1]?.focus()
+    return
+  }
+
+  document.removeEventListener('keydown', onModalStackKeydown)
+  document.documentElement.style.overflow = baseHtmlOverflow
+  document.body.style.overflow = baseBodyOverflow
+  const focusTarget = baseFocus
+  baseFocus = null
+  if (focusTarget?.isConnected) focusTarget.focus()
+}
+
+const focusModalIfTop = (owner: ModalOwner) => {
+  if (modalStack[modalStack.length - 1] === owner) owner.focus()
+}
 </script>
 
 <script setup lang="ts">
@@ -8,7 +61,17 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 const props = defineProps<{
   open: boolean
   title: string
-  images: string[]
+  images: Array<
+    | string
+    | {
+        id: string
+        src: string
+        srcset?: string
+        sizes?: string
+        width?: number
+        height?: number
+      }
+  >
 }>()
 
 const emit = defineEmits<{
@@ -18,12 +81,21 @@ const emit = defineEmits<{
 const titleId = `image-viewer-title-${++imageModalInstance}`
 const dialog = ref<HTMLElement | null>(null)
 const closeButton = ref<HTMLButtonElement | null>(null)
-const failedImages = ref(new Set<number>())
-
-let originalFocus: HTMLElement | null = null
-let htmlOverflow = ''
-let bodyOverflow = ''
+const failedImages = ref(new Set<string>())
 let active = false
+
+const imageKey = (image: (typeof props.images)[number]) =>
+  typeof image === 'string' ? image : image.id || image.src
+const imageSource = (image: (typeof props.images)[number]) =>
+  typeof image === 'string' ? image : image.src
+const imageSrcset = (image: (typeof props.images)[number]) =>
+  typeof image === 'string' ? undefined : image.srcset
+const imageSizes = (image: (typeof props.images)[number]) =>
+  typeof image === 'string' ? undefined : image.sizes
+const imageWidth = (image: (typeof props.images)[number]) =>
+  typeof image === 'string' ? undefined : image.width
+const imageHeight = (image: (typeof props.images)[number]) =>
+  typeof image === 'string' ? undefined : image.height
 
 const focusableSelector = [
   'a[href]',
@@ -40,8 +112,6 @@ const getFocusableElements = () =>
   ).filter((element) => !element.hasAttribute('hidden'))
 
 const onKeydown = (event: KeyboardEvent) => {
-  if (!props.open) return
-
   if (event.key === 'Escape') {
     event.preventDefault()
     emit('close')
@@ -73,43 +143,40 @@ const onKeydown = (event: KeyboardEvent) => {
   }
 }
 
+const focusModal = () => {
+  const target = closeButton.value ?? dialog.value
+  target?.focus()
+}
+
+const owner: ModalOwner = {
+  focus: focusModal,
+  keydown: onKeydown,
+}
+
 const activate = async () => {
   if (active) return
   active = true
-  originalFocus =
-    document.activeElement instanceof HTMLElement ? document.activeElement : null
-  htmlOverflow = document.documentElement.style.overflow
-  bodyOverflow = document.body.style.overflow
-  document.documentElement.style.overflow = 'hidden'
-  document.body.style.overflow = 'hidden'
-  document.addEventListener('keydown', onKeydown)
-
+  acquireModal(owner)
   await nextTick()
-  if (active && props.open) closeButton.value?.focus()
+  if (active && props.open) focusModalIfTop(owner)
 }
 
 const deactivate = () => {
   if (!active) return
   active = false
-  document.removeEventListener('keydown', onKeydown)
-  document.documentElement.style.overflow = htmlOverflow
-  document.body.style.overflow = bodyOverflow
-
-  const focusTarget = originalFocus
-  originalFocus = null
-  if (focusTarget?.isConnected) focusTarget.focus()
+  releaseModal(owner)
 }
 
-const markImageFailed = (index: number) => {
-  if (failedImages.value.has(index)) return
-  failedImages.value = new Set(failedImages.value).add(index)
+const markImageFailed = (image: (typeof props.images)[number]) => {
+  const key = imageKey(image)
+  if (failedImages.value.has(key)) return
+  failedImages.value = new Set(failedImages.value).add(key)
 }
 
 watch(
   () => props.open,
   (open) => {
     if (open) {
-      failedImages.value = new Set()
       void activate()
     } else {
       deactivate()
@@ -118,58 +185,70 @@ watch(
   { immediate: true },
 )
 
+watch(
+  () => props.images.map(imageKey),
+  (keys) => {
+    const currentKeys = new Set(keys)
+    failedImages.value = new Set(
+      [...failedImages.value].filter((key) => currentKeys.has(key)),
+    )
+  },
+)
+
 onBeforeUnmount(deactivate)
 </script>
 
 <template>
   <Teleport to="body">
-    <Transition name="image-viewer">
-      <div
-        v-if="open"
-        class="image-viewer"
-        data-modal-backdrop
-        @click.self="emit('close')"
+    <div
+      v-if="open"
+      class="image-viewer"
+      data-modal-backdrop
+      @click.self="emit('close')"
+    >
+      <section
+        ref="dialog"
+        class="image-viewer__dialog"
+        data-modal-content
+        role="dialog"
+        aria-modal="true"
+        :aria-labelledby="titleId"
+        tabindex="-1"
       >
-        <section
-          ref="dialog"
-          class="image-viewer__dialog"
-          data-modal-content
-          role="dialog"
-          aria-modal="true"
-          :aria-labelledby="titleId"
-          tabindex="-1"
-        >
-          <header class="image-viewer__header">
-            <h2 :id="titleId">{{ title }}</h2>
-            <button
-              ref="closeButton"
-              class="image-viewer__close"
-              type="button"
-              aria-label="Close image viewer"
-              @click="emit('close')"
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-          </header>
+        <header class="image-viewer__header">
+          <h2 :id="titleId">{{ title }}</h2>
+          <button
+            ref="closeButton"
+            class="image-viewer__close"
+            type="button"
+            aria-label="Close image viewer"
+            @click="emit('close')"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
 
-          <div class="image-viewer__images">
-            <figure v-for="(image, index) in images" :key="image">
-              <img
-                v-if="!failedImages.has(index)"
-                :src="image"
-                :alt="`${title} screen ${index + 1}`"
-                loading="lazy"
-                decoding="async"
-                @error="markImageFailed(index)"
-              />
-              <p v-else role="status">
-                {{ title }} screen {{ index + 1 }} is unavailable.
-              </p>
-            </figure>
-          </div>
-        </section>
-      </div>
-    </Transition>
+        <div class="image-viewer__images">
+          <figure v-for="(image, index) in images" :key="imageKey(image)">
+            <img
+              v-if="!failedImages.has(imageKey(image))"
+              :src="imageSource(image)"
+              :srcset="imageSrcset(image)"
+              :sizes="imageSizes(image)"
+              :width="imageWidth(image)"
+              :height="imageHeight(image)"
+              :alt="`${title} screen ${index + 1}`"
+              loading="lazy"
+              decoding="async"
+              @error="markImageFailed(image)"
+            />
+            <p v-else role="status">
+              {{ title }} screen {{ index + 1 }} is unavailable.
+            </p>
+          </figure>
+        </div>
+      </section>
+    </div>
   </Teleport>
 </template>
 
@@ -275,26 +354,10 @@ onBeforeUnmount(deactivate)
   text-align: center;
 }
 
-.image-viewer-enter-active,
-.image-viewer-leave-active {
-  transition: opacity 180ms ease;
-}
-
-.image-viewer-enter-from,
-.image-viewer-leave-to {
-  opacity: 0;
-}
-
 @media (min-width: 768px) {
   .image-viewer__images {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .image-viewer-enter-active,
-  .image-viewer-leave-active {
-    transition: none;
-  }
-}
 </style>

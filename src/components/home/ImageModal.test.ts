@@ -10,7 +10,17 @@ function mountModal(
   props: {
     open: boolean
     title?: string
-    images?: string[]
+    images?: Array<
+      | string
+      | {
+          id: string
+          src: string
+          srcset?: string
+          sizes?: string
+          width?: number
+          height?: number
+        }
+    >
   } = { open: true },
 ) {
   const mountTarget = document.createElement('div')
@@ -124,6 +134,83 @@ describe('ImageModal', () => {
     expect(document.documentElement.style.overflow).toBe('clip')
     expect(document.body.style.overflow).toBe('scroll')
     expect(document.activeElement).toBe(trigger)
+  })
+
+  it('removes dialog semantics in the same settled update that restores state', async () => {
+    const wrapper = mountModal()
+    await settleFocus()
+
+    await wrapper.setProps({ open: false })
+
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.documentElement.style.overflow).toBe('')
+    expect(document.body.style.overflow).toBe('')
+  })
+
+  it('keeps the top modal active when the underlying modal closes first', async () => {
+    document.documentElement.style.overflow = 'clip'
+    document.body.style.overflow = 'scroll'
+    const trigger = document.createElement('button')
+    document.body.append(trigger)
+    trigger.focus()
+    const underlying = mountModal({ open: true, title: 'Underlying' })
+    await settleFocus()
+    const top = mountModal({ open: true, title: 'Top' })
+    await settleFocus()
+    const topClose = Array.from(
+      document.body.querySelectorAll<HTMLButtonElement>(
+        'button[aria-label="Close image viewer"]',
+      ),
+    )[1]
+
+    await underlying.setProps({ open: false })
+
+    expect(document.documentElement.style.overflow).toBe('hidden')
+    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.activeElement).toBe(topClose)
+
+    await top.setProps({ open: false })
+
+    expect(document.documentElement.style.overflow).toBe('clip')
+    expect(document.body.style.overflow).toBe('scroll')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('returns focus to the underlying modal when the top modal closes first', async () => {
+    const trigger = document.createElement('button')
+    document.body.append(trigger)
+    trigger.focus()
+    const underlying = mountModal({ open: true, title: 'Underlying' })
+    await settleFocus()
+    const top = mountModal({ open: true, title: 'Top' })
+    await settleFocus()
+    const underlyingClose = Array.from(
+      document.body.querySelectorAll<HTMLButtonElement>(
+        'button[aria-label="Close image viewer"]',
+      ),
+    )[0]
+
+    await top.setProps({ open: false })
+    await settleFocus()
+
+    expect(document.documentElement.style.overflow).toBe('hidden')
+    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.activeElement).toBe(underlyingClose)
+
+    await underlying.setProps({ open: false })
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('routes Escape only to the top modal', async () => {
+    const underlying = mountModal({ open: true, title: 'Underlying' })
+    await settleFocus()
+    const top = mountModal({ open: true, title: 'Top' })
+    await settleFocus()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+
+    expect(underlying.emitted('close')).toBeUndefined()
+    expect(top.emitted('close')).toHaveLength(1)
   })
 
   it('restores prior overflow and focus when unmounted while open', async () => {
@@ -264,5 +351,29 @@ describe('ImageModal', () => {
     expect(firstFigure?.querySelector('[role="status"]')?.textContent?.trim()).toBe(
       'Online Reservation screen 1 is unavailable.',
     )
+  })
+
+  it('tracks failed images by stable URL when image props are reordered or replaced', async () => {
+    const wrapper = mountModal({
+      open: true,
+      images: ['/failed.jpg', '/other.jpg'],
+    })
+    await settleFocus()
+    document
+      .body
+      .querySelector<HTMLImageElement>('img[src="/failed.jpg"]')
+      ?.dispatchEvent(new Event('error'))
+    await nextTick()
+
+    await wrapper.setProps({ images: ['/new.jpg', '/failed.jpg'] })
+    await nextTick()
+
+    expect(document.body.querySelector('img[src="/new.jpg"]')).not.toBeNull()
+    expect(document.body.querySelector('img[src="/failed.jpg"]')).toBeNull()
+    expect(
+      Array.from(document.body.querySelectorAll('[role="status"]')).map(
+        (status) => status.textContent?.trim(),
+      ),
+    ).toEqual(['Online Reservation screen 2 is unavailable.'])
   })
 })
