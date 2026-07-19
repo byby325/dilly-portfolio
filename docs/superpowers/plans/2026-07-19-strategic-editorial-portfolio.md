@@ -25,6 +25,7 @@
 - `src/components/home/MethodsSection.vue` — Marquee, method links, and working materials.
 - `src/components/home/ImageModal.vue` — accessible image viewer with focus restoration.
 - `src/components/home/ImageModal.test.ts` — modal keyboard, focus, and scroll-lock tests.
+- `src/components/home/SideWorkGallery.test.ts` — gallery semantics, fallbacks, and responsive image contracts.
 - `src/views/Home.test.ts` — approved homepage copy, project-link, and layout contracts.
 - `src/components/Marquee.test.ts` — pause and reduced-motion tests.
 - `src/components/LottieAnimation.test.ts` — motion preference, reactive prop, failure, and cleanup tests.
@@ -33,6 +34,8 @@
 - `src/test/setup.ts` — DOM API mocks used by component tests.
 - `scripts/optimize-home-images.mjs` — deterministic Sharp-based cover generation.
 - `scripts/optimize-home-images.test.ts` — committed WebP format, size, and dimension checks.
+- `scripts/optimize-side-work-images.mjs` — deterministic responsive Side Work image generation.
+- `scripts/optimize-side-work-images.test.ts` — exact artifact manifest, size, and stale-file checks.
 - Four `.webp` project covers next to the existing JPEG covers.
 
 ### Modify
@@ -1327,6 +1330,12 @@ git commit -m "fix: make homepage motion accessible"
 - Create: `src/components/home/ImageModal.vue`
 - Create: `src/components/home/ImageModal.test.ts`
 - Create: `src/components/home/SideWorkGallery.vue`
+- Create: `src/components/home/SideWorkGallery.test.ts`
+- Create: `scripts/optimize-side-work-images.mjs`
+- Create: `scripts/optimize-side-work-images.test.ts`
+- Create: 68 responsive Side Work WebP variants under asset `optimized/` directories.
+- Modify: `package.json`
+- Modify: `package-lock.json`
 - Modify: `src/views/Home.vue`
 
 - [ ] **Step 1: Write failing modal interaction tests**
