@@ -9,6 +9,9 @@ const router = useRouter()
 const mobileMenuOpen = ref(false)
 const mobileMenuButton = ref<HTMLButtonElement | null>(null)
 const mobileNavigation = ref<HTMLElement | null>(null)
+let desktopMediaQuery: MediaQueryList | null = null
+let previousDocumentOverflow: string | null = null
+let previousBodyOverflow: string | null = null
 
 const closeMobileMenu = (returnFocus = false) => {
   mobileMenuOpen.value = false
@@ -25,6 +28,30 @@ const toggleMobileMenu = () => {
 
   mobileMenuOpen.value = true
   nextTick(() => mobileNavigation.value?.querySelector<HTMLAnchorElement>('a')?.focus())
+}
+
+const handleMobileNavigation = (to: string) => {
+  const isCurrentRoute =
+    router.resolve(to).fullPath === router.currentRoute.value.fullPath
+  closeMobileMenu(isCurrentRoute)
+}
+
+const lockPageScroll = () => {
+  if (typeof document === 'undefined' || previousDocumentOverflow !== null) return
+
+  previousDocumentOverflow = document.documentElement.style.overflow
+  previousBodyOverflow = document.body.style.overflow
+  document.documentElement.style.overflow = 'hidden'
+  document.body.style.overflow = 'hidden'
+}
+
+const releasePageScroll = () => {
+  if (typeof document === 'undefined' || previousDocumentOverflow === null) return
+
+  document.documentElement.style.overflow = previousDocumentOverflow
+  document.body.style.overflow = previousBodyOverflow ?? ''
+  previousDocumentOverflow = null
+  previousBodyOverflow = null
 }
 
 // 滾動超過閾值後切換 navbar 的視覺狀態
@@ -57,8 +84,11 @@ watch(
 
 // 鎖定 / 釋放 body scroll
 watch(mobileMenuOpen, (open) => {
-  if (typeof document === 'undefined') return
-  document.documentElement.style.overflow = open ? 'hidden' : ''
+  if (open) {
+    lockPageScroll()
+  } else {
+    releasePageScroll()
+  }
 })
 
 // 鍵盤 ESC 關閉 mobile menu
@@ -66,16 +96,24 @@ const onKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && mobileMenuOpen.value) closeMobileMenu(true)
 }
 
+const onDesktopBreakpointChange = (event: MediaQueryListEvent) => {
+  if (event.matches && mobileMenuOpen.value) closeMobileMenu()
+}
+
 onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeyDown)
+  desktopMediaQuery = window.matchMedia('(min-width: 768px)')
+  desktopMediaQuery.addEventListener('change', onDesktopBreakpointChange)
 })
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeyDown)
+  desktopMediaQuery?.removeEventListener('change', onDesktopBreakpointChange)
+  desktopMediaQuery = null
   removeBeforeResolve()
-  document.documentElement.style.overflow = ''
+  releasePageScroll()
 })
 
 const navItems = [
@@ -87,8 +125,8 @@ const navItems = [
 const navClasses = computed(() => [
   'fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-out-expo',
   scrolled.value
-    ? 'glass border-b border-primary-100/80 py-2.5'
-    : 'bg-transparent border-b border-transparent py-4',
+    ? 'bg-white border-b border-primary-100/80 py-2.5'
+    : 'bg-white border-b border-transparent py-4',
 ])
 </script>
 
@@ -100,13 +138,13 @@ const navClasses = computed(() => [
         <!-- Logo -->
         <RouterLink
           to="/"
-          class="group flex items-center gap-3"
+          class="flex items-center gap-3"
           aria-label="Dilly Chen — back to home"
         >
           <img
             src="/logo-dilly.png"
             alt="Dilly Chen"
-            class="w-10 h-10 object-contain transition-transform duration-500 ease-out-expo group-hover:scale-105"
+            class="w-10 h-10 object-contain"
           />
         </RouterLink>
 
@@ -158,9 +196,7 @@ const navClasses = computed(() => [
           v-if="mobileMenuOpen"
           id="mobile-navigation"
           ref="mobileNavigation"
-          class="md:hidden absolute top-full left-0 right-0 glass border-b border-primary-100"
-          role="dialog"
-          aria-modal="true"
+          class="md:hidden absolute top-full left-0 right-0 bg-white border-b border-primary-100"
         >
           <div class="shell py-4 flex flex-col gap-1">
             <RouterLink
@@ -169,6 +205,7 @@ const navClasses = computed(() => [
               :to="item.to"
               class="py-3 px-3 rounded-lg text-base font-medium text-primary-800 hover:bg-primary-100 transition-colors"
               active-class="bg-primary-900 text-white hover:bg-primary-900"
+              @click="handleMobileNavigation(item.to)"
             >
               {{ item.label }}
             </RouterLink>
@@ -177,6 +214,7 @@ const navClasses = computed(() => [
               target="_blank"
               rel="noopener noreferrer"
               class="mt-2 py-3 px-3 rounded-lg text-base font-medium text-primary-800 hover:bg-primary-100 transition-colors"
+              @click="closeMobileMenu()"
             >
               LinkedIn ↗
             </a>

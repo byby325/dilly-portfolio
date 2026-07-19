@@ -50,9 +50,9 @@ const links = [
         </div>
 
         <div>
-          <h3 class="text-xs font-semibold tracking-[0.2em] uppercase text-primary-400 mb-4">
+          <h2 class="text-xs font-semibold tracking-[0.2em] uppercase text-primary-400 mb-4">
             Sitemap
-          </h3>
+          </h2>
           <ul class="space-y-2.5 text-sm">
             <li v-for="link in links" :key="link.to">
               <RouterLink
