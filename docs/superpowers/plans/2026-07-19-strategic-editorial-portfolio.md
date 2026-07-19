@@ -23,6 +23,7 @@
 - `src/components/home/PracticeSection.vue` — three product-practice areas.
 - `src/components/home/SideWorkGallery.vue` — UI, visual, and photography sections.
 - `src/components/home/MethodsSection.vue` — Marquee, method links, and working materials.
+- `src/components/home/MethodsSection.test.ts` — method links, copy, media, and keyboard-scroll contracts.
 - `src/components/home/ImageModal.vue` — accessible image viewer with focus restoration.
 - `src/components/home/ImageModal.test.ts` — modal keyboard, focus, and scroll-lock tests.
 - `src/components/home/SideWorkGallery.test.ts` — gallery semantics, fallbacks, and responsive image contracts.
@@ -36,6 +37,8 @@
 - `scripts/optimize-home-images.test.ts` — committed WebP format, size, and dimension checks.
 - `scripts/optimize-side-work-images.mjs` — deterministic responsive Side Work image generation.
 - `scripts/optimize-side-work-images.test.ts` — exact artifact manifest, size, and stale-file checks.
+- `scripts/optimize-method-images.mjs` — batch-atomic responsive Working Materials generation.
+- `scripts/optimize-method-images.test.ts` — fixture rollback, freshness, and artifact checks.
 - Four `.webp` project covers next to the existing JPEG covers.
 
 ### Modify
@@ -1464,6 +1467,12 @@ git commit -m "feat: rebuild side work and image viewer"
 **Files:**
 
 - Create: `src/components/home/MethodsSection.vue`
+- Create: `src/components/home/MethodsSection.test.ts`
+- Create: `scripts/optimize-method-images.mjs`
+- Create: `scripts/optimize-method-images.test.ts`
+- Create: 12 responsive Working Materials WebP variants.
+- Modify: `package.json`
+- Modify: `package-lock.json`
 - Modify: `src/views/Home.vue`
 
 - [ ] **Step 1: Create `MethodsSection.vue`**
