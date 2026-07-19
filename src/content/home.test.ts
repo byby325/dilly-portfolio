@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+
+import { contact, methodStages, practiceItems, projects } from './home';
+
+describe('homepage content', () => {
+  it('publishes four unique internal case studies', () => {
+    expect(projects).toHaveLength(4);
+    expect(new Set(projects.map((project) => project.id)).size).toBe(4);
+    expect(projects.every((project) => project.to.startsWith('/project/'))).toBe(true);
+  });
+
+  it('represents strategy, systems, and delivery', () => {
+    expect(practiceItems.map((item) => item.title)).toEqual([
+      'Product framing',
+      'Systems & operations',
+      'Scrum delivery'
+    ]);
+  });
+
+  it('links every method stage to its existing route', () => {
+    expect(methodStages.map((stage) => stage.to)).toEqual([
+      '/design-methods/inspiration',
+      '/design-methods/ideation',
+      '/design-methods/implementation'
+    ]);
+  });
+
+  it('uses the approved contact purpose and excludes template phrases', () => {
+    expect(contact.heading).toBe(
+      'Speaking invitations, product design consultations, or coffee chats'
+    );
+    expect(JSON.stringify({ contact, projects, practiceItems, methodStages })).not.toMatch(
+      /Let's talk|Let's collaborate|memorable|built with care|available for/i
+    );
+  });
+});
