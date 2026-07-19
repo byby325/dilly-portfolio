@@ -17,6 +17,7 @@
 - `src/content/home.ts` — typed homepage project, practice, method, and contact content.
 - `src/content/home.test.ts` — content integrity and banned-copy tests.
 - `src/App.test.ts` — global navigation and cursor-removal regression tests.
+- `src/router/index.test.ts` — production route metadata and reduced-motion scroll tests.
 - `src/components/home/HomeHero.vue` — positioning, supporting facts, GSAP entrance, and Lottie cue.
 - `src/components/home/ProjectIndex.vue` — approved Editorial rows.
 - `src/components/home/PracticeSection.vue` — three product-practice areas.
@@ -572,6 +573,7 @@ git commit -m "feat: add editorial homepage content and covers"
 **Files:**
 
 - Create: `src/App.test.ts`
+- Create: `src/router/index.test.ts`
 - Modify: `src/App.vue`
 - Modify: `src/components/Footer.vue`
 - Modify: `src/router/index.ts`
@@ -686,6 +688,11 @@ In `src/App.vue`:
 - Use `:aria-label="mobileMenuOpen ? 'Close navigation' : 'Open navigation'"`.
 - On Escape, close the menu and focus the trigger.
 - On open, move focus to the first link on the next tick.
+- Treat the menu as a navigation disclosure; do not use modal dialog semantics.
+- Close explicitly when a mobile route is clicked, including the current route.
+- Listen to `(min-width: 768px)` and close/release scroll lock when entering desktop.
+- Remove the breakpoint listener and restore document overflow on unmount.
+- Remove the logo scale, blur, and `glass` effects from the global frame.
 - Keep the current route-close behavior and body-scroll cleanup.
 
 The mobile trigger must use:
@@ -721,6 +728,7 @@ In `src/components/Footer.vue`, render:
 ```
 
 Keep the sitemap, but remove the marketing band, generic biography, and `Designed & built with care`.
+Use an `h2` for the `Sitemap` heading so the footer heading order does not skip a level.
 
 - [ ] **Step 6: Remove global cursor and decorative directives from app setup**
 
@@ -747,6 +755,7 @@ Run:
 
 ```bash
 npm run test:run -- src/App.test.ts
+npm run test:run -- src/router/index.test.ts
 npm run type-check
 ```
 
