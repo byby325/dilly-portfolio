@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import PhaseSwitcher from '../components/PhaseSwitcher.vue'
 
 interface Category {
   id: string
@@ -15,7 +16,6 @@ interface Tool {
   when: string
   steps: string[]
   relatedTools: string[]
-  difficulty: '易' | '中等' | '高'
 }
 
 const categories: Category[] = [
@@ -38,7 +38,6 @@ const tools: Tool[] = [
     when: '需要測試和驗證設計想法時',
     steps: ['紙本原型 — 快速草圖驗證', '線框圖 — 結構和功能布局', '互動原型 — 添加基本互動', '視覺原型 — 加入視覺設計', '高保真原型 — 接近真實產品'],
     relatedTools: ['Figma', 'Sketch', 'InVision'],
-    difficulty: '中等',
   },
   {
     id: 'mvp',
@@ -48,7 +47,6 @@ const tools: Tool[] = [
     when: '需要快速驗證產品概念和市場反應時',
     steps: ['識別核心價值主張', '定義最小功能集', '快速開發和部署', '收集用戶反饋', '基於學習迭代改進'],
     relatedTools: ['Lean Startup', 'Build-Measure-Learn'],
-    difficulty: '高',
   },
   {
     id: 'usability-testing',
@@ -58,7 +56,6 @@ const tools: Tool[] = [
     when: '需要驗證設計是否易於使用時',
     steps: ['制定測試計劃和任務', '招募目標用戶參與者', '進行測試觀察和記錄', '分析用戶行為和反饋', '制定改善建議'],
     relatedTools: ['User Testing', 'Task Analysis'],
-    difficulty: '中等',
   },
   {
     id: 'ab-testing',
@@ -68,7 +65,6 @@ const tools: Tool[] = [
     when: '需要數據驗證設計決策時',
     steps: ['定義測試假設和成功指標', '設計對照組和實驗組', '隨機分配用戶流量', '收集和分析數據', '根據結果做出決策'],
     relatedTools: ['Statistical Analysis', 'Conversion Optimization'],
-    difficulty: '中等',
   },
   {
     id: 'user-feedback',
@@ -78,7 +74,6 @@ const tools: Tool[] = [
     when: '需要了解用戶真實感受和需求時',
     steps: ['設計反饋收集機制', '選擇合適的收集渠道', '分類和整理反饋內容', '識別關鍵問題和機會', '制定響應和改進計劃'],
     relatedTools: ['Survey Design', 'Customer Support'],
-    difficulty: '易',
   },
   {
     id: 'heuristic-evaluation',
@@ -88,7 +83,6 @@ const tools: Tool[] = [
     when: '需要快速識別可用性問題時',
     steps: ['選擇合適的可用性原則', '邀請專家評估者', '系統性檢查介面元素', '記錄和分類問題', '優先級排序和改善建議'],
     relatedTools: ['Nielsen Heuristics', 'Expert Review'],
-    difficulty: '中等',
   },
   {
     id: 'analytics',
@@ -98,7 +92,6 @@ const tools: Tool[] = [
     when: '需要了解產品實際使用情況時',
     steps: ['定義關鍵指標 (KPIs)', '設置數據追蹤埋點', '建立數據儀表板', '定期分析數據趨勢', '基於數據制定優化策略'],
     relatedTools: ['Google Analytics', 'Mixpanel', 'Amplitude'],
-    difficulty: '中等',
   },
   {
     id: 'kano-model',
@@ -108,7 +101,6 @@ const tools: Tool[] = [
     when: '需要優先排序產品功能時',
     steps: ['識別產品功能列表', '設計 Kano 調查問卷', '收集用戶反應數據', '分類功能類型 (基本／期望／魅力)', '制定功能開發優先級'],
     relatedTools: ['Feature Prioritization', 'Customer Satisfaction'],
-    difficulty: '中等',
   },
   {
     id: 'heart-framework',
@@ -118,7 +110,6 @@ const tools: Tool[] = [
     when: '需要全面評估用戶體驗時',
     steps: ['Happiness — 測量用戶滿意度', 'Engagement — 分析用戶參與度', 'Adoption — 追蹤功能採用率', 'Retention — 評估用戶留存', 'Task Success — 衡量任務完成率'],
     relatedTools: ['GSM Framework', 'UX Metrics'],
-    difficulty: '中等',
   },
   {
     id: 'continuous-improvement',
@@ -128,7 +119,6 @@ const tools: Tool[] = [
     when: '需要建立長期優化機制時',
     steps: ['建立改進目標和指標', '定期回顧和評估', '識別改進機會', '實施小幅度改變', '測量效果並調整'],
     relatedTools: ['PDCA Cycle', 'Kaizen'],
-    difficulty: '中等',
   },
   {
     id: 'retrospectives',
@@ -138,7 +128,6 @@ const tools: Tool[] = [
     when: '需要改善團隊協作和流程時',
     steps: ['收集項目過程中的經驗', '識別什麼進展順利', '找出需要改進的地方', '制定具體改進行動', '追蹤改進效果'],
     relatedTools: ['Agile Retrospectives', 'Team Building'],
-    difficulty: '易',
   },
   {
     id: 'design-system',
@@ -148,7 +137,6 @@ const tools: Tool[] = [
     when: '需要確保設計一致性和效率時',
     steps: ['建立設計原則和指導方針', '創建組件庫和模式', '制定使用文檔和規範', '與開發團隊協作實施', '持續維護和更新'],
     relatedTools: ['Component Library', 'Style Guide'],
-    difficulty: '高',
   },
 ]
 
@@ -159,12 +147,6 @@ const filteredTools = computed(() => {
 
 const getCategoryName = (categoryId: string) => {
   return categories.find((cat) => cat.id === categoryId)?.name || ''
-}
-
-const difficultyTone = (d: Tool['difficulty']) => {
-  if (d === '易') return 'bg-primary-100 text-primary-700'
-  if (d === '中等') return 'bg-primary-200 text-primary-800'
-  return 'bg-primary-900 text-white'
 }
 </script>
 
@@ -179,6 +161,8 @@ const difficultyTone = (d: Tool['difficulty']) => {
           <span class="text-primary-300">/</span>
           <span class="text-primary-900 font-medium">Implementation</span>
         </nav>
+
+        <PhaseSwitcher v-reveal class="mb-8 max-w-3xl" />
 
         <div v-reveal class="flex items-start gap-5 max-w-4xl">
           <div class="flex-shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-primary-900 text-white font-display flex items-center justify-center text-2xl">
@@ -257,19 +241,6 @@ const difficultyTone = (d: Tool['difficulty']) => {
                   {{ related }}
                 </span>
               </div>
-            </div>
-
-            <div class="mt-auto pt-5 flex items-center justify-between border-t border-primary-100">
-              <span
-                class="px-2.5 py-1 rounded-full text-[11px] font-semibold"
-                :class="difficultyTone(tool.difficulty)"
-              >
-                難度 · {{ tool.difficulty }}
-              </span>
-              <button class="link-underline text-sm text-primary-700 hover:text-primary-900">
-                詳細說明
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-              </button>
             </div>
           </article>
         </div>

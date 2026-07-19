@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import PhaseSwitcher from '../components/PhaseSwitcher.vue'
 
 interface Category {
   id: string
@@ -15,7 +16,6 @@ interface Tool {
   when: string
   steps: string[]
   relatedTools: string[]
-  difficulty: '易' | '中等' | '高'
 }
 
 const categories: Category[] = [
@@ -38,7 +38,6 @@ const tools: Tool[] = [
     when: '需要系統性地解決複雜問題時',
     steps: ['同理 — 理解用戶需求', '定義 — 明確問題陳述', '發想 — 產生創意解決方案', '原型 — 快速製作原型', '測試 — 驗證解決方案'],
     relatedTools: ['Human-Centered Design', 'Double Diamond'],
-    difficulty: '中等',
   },
   {
     id: 'brainstorming',
@@ -48,7 +47,6 @@ const tools: Tool[] = [
     when: '需要大量創意想法時',
     steps: ['經典腦力激盪 — 不批判、量多於質', '反向腦力激盪 — 思考如何造成問題', '6-3-5 腦力激盪 — 6人3輪各寫5個想法', '腦力書寫 — 靜默書寫想法', '想法組合和改良'],
     relatedTools: ['Crazy 8s', 'SCAMPER'],
-    difficulty: '易',
   },
   {
     id: 'crazy-8s',
@@ -58,7 +56,6 @@ const tools: Tool[] = [
     when: '需要快速產生大量創意時',
     steps: ['折疊紙張成 8 個格子', '設定 8 分鐘計時器', '每分鐘在一個格子畫一個想法', '專注於數量而非質量', '完成後分享和討論想法'],
     relatedTools: ['Brainstorming', 'Sketch Noting'],
-    difficulty: '易',
   },
   {
     id: 'scamper',
@@ -68,7 +65,6 @@ const tools: Tool[] = [
     when: '需要改良或創新現有解決方案時',
     steps: ['Substitute — 替換什麼？', 'Combine — 結合什麼？', 'Adapt — 適應什麼？', 'Modify / Magnify — 修改或放大？', 'Put to other uses — 其他用途？', 'Eliminate — 消除什麼？', 'Reverse / Rearrange — 反轉或重組？'],
     relatedTools: ['Brainstorming', 'Innovation Matrix'],
-    difficulty: '中等',
   },
   {
     id: 'hmw',
@@ -78,7 +74,6 @@ const tools: Tool[] = [
     when: '需要將問題重新框架為機會時',
     steps: ['識別核心問題或挑戰', '將問題轉換為「我們如何能夠……」的格式', '確保問句足夠廣泛激發創意', '同時具體到能夠行動', '產生多個 HMW 問句角度'],
     relatedTools: ['Problem Framing', 'Brainstorming'],
-    difficulty: '中等',
   },
   {
     id: 'storyboarding',
@@ -88,7 +83,6 @@ const tools: Tool[] = [
     when: '需要視覺化用戶體驗流程時',
     steps: ['定義故事的主角和情境', '確定關鍵時刻和接觸點', '繪製連續的場景框格', '添加文字說明和情緒註記', '檢視故事的完整性和邏輯'],
     relatedTools: ['User Journey Mapping', 'Service Blueprint'],
-    difficulty: '中等',
   },
   {
     id: 'concept-sketching',
@@ -98,7 +92,6 @@ const tools: Tool[] = [
     when: '需要快速視覺化抽象概念時',
     steps: ['準備紙筆和計時器', '設定時間限制 (通常 1-3 分鐘)', '專注於想法的核心概念', '用簡單線條和形狀表達', '添加關鍵標註和說明'],
     relatedTools: ['Crazy 8s', 'Design Studio'],
-    difficulty: '易',
   },
   {
     id: 'design-studio',
@@ -108,7 +101,6 @@ const tools: Tool[] = [
     when: '需要團隊協作產生和改良想法時',
     steps: ['個人發想階段', '分享展示', '建設性批評', '迭代改良', '收斂決策'],
     relatedTools: ['Concept Sketching', 'Dot Voting'],
-    difficulty: '中等',
   },
   {
     id: 'affinity-mapping',
@@ -118,7 +110,6 @@ const tools: Tool[] = [
     when: '需要整理大量分散的想法或數據時',
     steps: ['收集所有想法或數據點', '將每個想法寫在便利貼上', '尋找相似主題和模式', '將相關便利貼歸類', '為每個類別命名主題'],
     relatedTools: ['Card Sorting', 'Thematic Analysis'],
-    difficulty: '易',
   },
   {
     id: 'card-sorting',
@@ -128,7 +119,6 @@ const tools: Tool[] = [
     when: '需要理解資訊架構或分類邏輯時',
     steps: ['準備要分類的內容卡片', '邀請參與者進行分類', '開放式分類 — 自由分組', '封閉式分類 — 在既定類別中分類', '分析分類模式和一致性'],
     relatedTools: ['Information Architecture', 'User Testing'],
-    difficulty: '中等',
   },
   {
     id: 'dot-voting',
@@ -138,7 +128,6 @@ const tools: Tool[] = [
     when: '需要團隊快速決策或優先排序時',
     steps: ['展示所有選項或想法', '給每人分配固定數量的點數', '讓每人將點數分配給喜歡的選項', '可以多點投給同一選項', '統計結果並討論'],
     relatedTools: ['Priority Matrix', 'Decision Matrix'],
-    difficulty: '易',
   },
   {
     id: 'hook-model',
@@ -148,7 +137,6 @@ const tools: Tool[] = [
     when: '需要設計能養成用戶習慣的產品時',
     steps: ['Trigger — 內部或外部提示用戶行動', 'Action — 用戶執行特定行為', 'Variable Reward — 提供不可預測的獎勵', 'Investment — 用戶投入時間、數據或努力', '強化循環和習慣養成'],
     relatedTools: ['Behavioral Design', 'User Flow'],
-    difficulty: '高',
   },
 ]
 
@@ -159,12 +147,6 @@ const filteredTools = computed(() => {
 
 const getCategoryName = (categoryId: string) => {
   return categories.find((cat) => cat.id === categoryId)?.name || ''
-}
-
-const difficultyTone = (d: Tool['difficulty']) => {
-  if (d === '易') return 'bg-primary-100 text-primary-700'
-  if (d === '中等') return 'bg-primary-200 text-primary-800'
-  return 'bg-primary-900 text-white'
 }
 </script>
 
@@ -179,6 +161,8 @@ const difficultyTone = (d: Tool['difficulty']) => {
           <span class="text-primary-300">/</span>
           <span class="text-primary-900 font-medium">Ideation</span>
         </nav>
+
+        <PhaseSwitcher v-reveal class="mb-8 max-w-3xl" />
 
         <div v-reveal class="flex items-start gap-5 max-w-4xl">
           <div class="flex-shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-primary-900 text-white font-display flex items-center justify-center text-2xl">
@@ -257,19 +241,6 @@ const difficultyTone = (d: Tool['difficulty']) => {
                   {{ related }}
                 </span>
               </div>
-            </div>
-
-            <div class="mt-auto pt-5 flex items-center justify-between border-t border-primary-100">
-              <span
-                class="px-2.5 py-1 rounded-full text-[11px] font-semibold"
-                :class="difficultyTone(tool.difficulty)"
-              >
-                難度 · {{ tool.difficulty }}
-              </span>
-              <button class="link-underline text-sm text-primary-700 hover:text-primary-900">
-                詳細說明
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-              </button>
             </div>
           </article>
         </div>

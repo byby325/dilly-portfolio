@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import PhaseSwitcher from '../components/PhaseSwitcher.vue'
 
 interface Category {
   id: string
@@ -15,7 +16,6 @@ interface Tool {
   when: string
   steps: string[]
   relatedTools: string[]
-  difficulty: '易' | '中等' | '高'
 }
 
 const categories: Category[] = [
@@ -36,7 +36,6 @@ const tools: Tool[] = [
     when: '需要理解複雜系統或流程時',
     steps: ['定義核心流程', '識別輸出(Output)和客戶(Customer)', '確認輸入(Input)和供應商(Supplier)', '詳述流程(Process)步驟'],
     relatedTools: ['User Journey Mapping', 'Stakeholder Mapping'],
-    difficulty: '中等',
   },
   {
     id: 'business-model-canvas',
@@ -46,7 +45,6 @@ const tools: Tool[] = [
     when: '分析現有商業模式或設計新商業模式',
     steps: ['定義價值主張', '識別客戶區隔', '設計客戶關係', '確認通路', '列出關鍵活動、資源、夥伴', '分析成本結構和收益流'],
     relatedTools: ['Value Proposition Canvas', 'SWOT Analysis'],
-    difficulty: '中等',
   },
   {
     id: 'value-proposition-canvas',
@@ -56,7 +54,6 @@ const tools: Tool[] = [
     when: '需要深入了解客戶需求和痛點時',
     steps: ['描繪客戶側面', '列出客戶工作', '識別痛點', '找出收益', '設計價值主張', '驗證產品-市場適配度'],
     relatedTools: ['Business Model Canvas', 'JTBD'],
-    difficulty: '中等',
   },
   {
     id: 'jtbd',
@@ -66,7 +63,6 @@ const tools: Tool[] = [
     when: '需要深入理解用戶動機和需求時',
     steps: ['識別目標用戶群體', '找出用戶想要完成的核心工作', '分析情感、功能、社交層面的需求', '識別現有解決方案的不足', '定義機會缺口'],
     relatedTools: ['User Interview', 'Persona Development'],
-    difficulty: '高',
   },
   {
     id: 'persona',
@@ -76,7 +72,6 @@ const tools: Tool[] = [
     when: '需要統一團隊對目標用戶的理解時',
     steps: ['收集用戶研究數據', '識別用戶行為模式', '創建角色檔案', '添加目標、動機、痛點', '驗證和迭代角色設定'],
     relatedTools: ['User Interview', 'Empathy Mapping'],
-    difficulty: '中等',
   },
   {
     id: 'empathy-mapping',
@@ -86,7 +81,6 @@ const tools: Tool[] = [
     when: '需要深入理解用戶體驗和情感狀態時',
     steps: ['選定特定用戶情境', '填寫「說」象限', '記錄「想」的內容', '觀察「做」的行為', '識別「感受」的情緒', '分析痛點和收益'],
     relatedTools: ['Persona Development', 'User Journey Mapping'],
-    difficulty: '易',
   },
   {
     id: 'user-journey',
@@ -96,7 +90,6 @@ const tools: Tool[] = [
     when: '需要理解用戶完整體驗流程時',
     steps: ['定義用戶角色和情境', '識別關鍵接觸點', '記錄用戶行為和情緒', '標註痛點和機會點', '提出改善建議'],
     relatedTools: ['Empathy Mapping', 'Service Blueprint'],
-    difficulty: '中等',
   },
   {
     id: 'dvf',
@@ -106,7 +99,6 @@ const tools: Tool[] = [
     when: '需要評估產品或功能的整體可行性時',
     steps: ['評估需求性 — 用戶是否想要', '分析可行性 — 技術上是否可實現', '檢視可持續性 — 商業上是否可持續', '找出三者交集的最佳解決方案'],
     relatedTools: ['SWOT Analysis', 'Risk Assessment'],
-    difficulty: '中等',
   },
   {
     id: 'swot',
@@ -116,7 +108,6 @@ const tools: Tool[] = [
     when: '需要全面評估內外部環境時',
     steps: ['識別內部優勢', '分析內部劣勢', '發現外部機會', '評估外部威脅', '制定策略建議'],
     relatedTools: ['Competitive Analysis', 'Market Research'],
-    difficulty: '易',
   },
   {
     id: '5-whys',
@@ -126,7 +117,6 @@ const tools: Tool[] = [
     when: '需要深入了解問題根源時',
     steps: ['明確定義問題', '問第一個「為什麼」', '基於答案繼續問「為什麼」', '重複直到找到根本原因', '制定針對性解決方案'],
     relatedTools: ['Root Cause Analysis', 'Fishbone Diagram'],
-    difficulty: '易',
   },
   {
     id: 'stakeholder-mapping',
@@ -136,7 +126,6 @@ const tools: Tool[] = [
     when: '需要理解項目影響範圍時',
     steps: ['識別所有利益相關者', '評估影響力和利益程度', '繪製利益相關者矩陣', '制定參與策略', '定期更新和檢視'],
     relatedTools: ['Power/Interest Grid', 'Communication Plan'],
-    difficulty: '中等',
   },
   {
     id: 'competitive-analysis',
@@ -146,7 +135,6 @@ const tools: Tool[] = [
     when: '需要了解市場競爭格局時',
     steps: ['識別直接和間接競爭對手', '分析競爭對手的產品特色', '評估優劣勢', '找出市場空隙', '制定差異化策略'],
     relatedTools: ['SWOT Analysis', 'Feature Comparison'],
-    difficulty: '中等',
   },
 ]
 
@@ -157,12 +145,6 @@ const filteredTools = computed(() => {
 
 const getCategoryName = (categoryId: string) => {
   return categories.find((cat) => cat.id === categoryId)?.name || ''
-}
-
-const difficultyTone = (d: Tool['difficulty']) => {
-  if (d === '易') return 'bg-primary-100 text-primary-700'
-  if (d === '中等') return 'bg-primary-200 text-primary-800'
-  return 'bg-primary-900 text-white'
 }
 </script>
 
@@ -178,6 +160,8 @@ const difficultyTone = (d: Tool['difficulty']) => {
           <span class="text-primary-300">/</span>
           <span class="text-primary-900 font-medium">Inspiration</span>
         </nav>
+
+        <PhaseSwitcher v-reveal class="mb-8 max-w-3xl" />
 
         <div v-reveal class="flex items-start gap-5 max-w-4xl">
           <div class="flex-shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-primary-900 text-white font-display flex items-center justify-center text-2xl">
@@ -258,19 +242,6 @@ const difficultyTone = (d: Tool['difficulty']) => {
                   {{ related }}
                 </span>
               </div>
-            </div>
-
-            <div class="mt-auto pt-5 flex items-center justify-between border-t border-primary-100">
-              <span
-                class="px-2.5 py-1 rounded-full text-[11px] font-semibold"
-                :class="difficultyTone(tool.difficulty)"
-              >
-                難度 · {{ tool.difficulty }}
-              </span>
-              <button class="link-underline text-sm text-primary-700 hover:text-primary-900">
-                詳細說明
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-              </button>
             </div>
           </article>
         </div>

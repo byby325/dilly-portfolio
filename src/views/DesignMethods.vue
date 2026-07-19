@@ -37,13 +37,6 @@ const phases: Phase[] = [
     to: '/design-methods/implementation',
   },
 ]
-
-const popular = [
-  { title: 'JTBD', desc: 'Jobs To Be Done' },
-  { title: 'User Journey', desc: '用戶旅程' },
-  { title: 'A/B Testing', desc: '對比測試' },
-  { title: 'Prototyping', desc: '原型製作' },
-]
 </script>
 
 <template>
@@ -158,35 +151,5 @@ const popular = [
       </div>
     </section>
 
-    <!-- Popular tools -->
-    <section class="bg-primary-950 text-white py-16 md:py-24">
-      <div class="shell">
-        <div v-reveal class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-10">
-          <div>
-            <span class="section-eyebrow text-primary-300">
-              <span class="inline-block w-6 h-px bg-current opacity-60" />
-              Popular methods
-            </span>
-            <h2 class="text-display-md font-display font-semibold tracking-tight text-white mt-3">
-              快速存取熱門工具
-            </h2>
-          </div>
-          <p class="text-primary-300 max-w-md">
-            最常用的研究與設計方法，可快速跳轉到對應的章節。
-          </p>
-        </div>
-
-        <div v-reveal.stagger class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          <div
-            v-for="t in popular"
-            :key="t.title"
-            class="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur p-5 transition-colors duration-300 ease-out-expo hover:border-white/30 hover:bg-white/[0.06]"
-          >
-            <h3 class="font-display font-semibold text-white">{{ t.title }}</h3>
-            <p class="text-sm text-primary-300 mt-1">{{ t.desc }}</p>
-          </div>
-        </div>
-      </div>
-    </section>
   </div>
 </template>
