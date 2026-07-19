@@ -1,12 +1,22 @@
-import { createHash } from 'node:crypto'
 import { execFile } from 'node:child_process'
-import { copyFile, readFile, readdir, stat } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
 import sharp from 'sharp'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -36,31 +46,78 @@ const expectedFilenames = names
 const artifacts = names.flatMap((name) =>
   [640, 1280].map((targetWidth) => ({ name, targetWidth })),
 )
+const temporaryRoots: string[] = []
 
-const artifactHashes = async () =>
-  Promise.all(
-    expectedFilenames.map(async (filename) => {
-      const contents = await readFile(path.join(outputDirectory, filename))
-      return createHash('sha256').update(contents).digest('hex')
-    }),
+const hash = (contents: Buffer) =>
+  createHash('sha256').update(contents).digest('hex')
+
+const directoryHashes = async (directory: string) =>
+  Object.fromEntries(
+    await Promise.all(
+      (await readdir(directory)).sort().map(async (filename) => [
+        filename,
+        hash(await readFile(path.join(directory, filename))),
+      ]),
+    ),
   )
 
+const createFixture = async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'method-images-'))
+  temporaryRoots.push(root)
+
+  await Promise.all(
+    names.map((name) =>
+      copyFile(
+        path.join(inspirationDirectory, `${name}.jpg`),
+        path.join(root, `${name}.jpg`),
+      ),
+    ),
+  )
+
+  const target = path.join(root, 'optimized')
+  await mkdir(target)
+  await Promise.all(
+    expectedFilenames.map((filename) =>
+      writeFile(path.join(target, filename), `previous:${filename}`),
+    ),
+  )
+  await writeFile(path.join(target, 'stale.webp'), 'stale artifact')
+
+  return { root, target }
+}
+
+const runFixtureOptimizer = (
+  root: string,
+  extraEnvironment: Record<string, string> = {},
+) =>
+  execFileAsync(process.execPath, [optimizer], {
+    env: {
+      ...process.env,
+      METHOD_IMAGE_ROOT: root,
+      ...extraEnvironment,
+    },
+  })
+
+const transactionResidue = async (root: string) =>
+  (await readdir(root))
+    .filter(
+      (filename) =>
+        filename.startsWith('.optimized-staging-') ||
+        filename.startsWith('.optimized-backup-'),
+    )
+    .sort()
+
+afterEach(async () => {
+  await Promise.all(
+    temporaryRoots.splice(0).map((root) =>
+      rm(root, { recursive: true, force: true }),
+    ),
+  )
+})
+
 describe('optimized homepage method materials', () => {
-  it('defines the exact twelve-file responsive manifest', () => {
-    expect(expectedFilenames).toEqual([
-      'inspiration01-1280.webp',
-      'inspiration01-640.webp',
-      'inspiration02-1280.webp',
-      'inspiration02-640.webp',
-      'inspiration03-1280.webp',
-      'inspiration03-640.webp',
-      'inspiration04-1280.webp',
-      'inspiration04-640.webp',
-      'inspiration05-1280.webp',
-      'inspiration05-640.webp',
-      'inspiration06-1280.webp',
-      'inspiration06-640.webp',
-    ])
+  it('contains exactly the expected committed artifact manifest', async () => {
+    expect((await readdir(outputDirectory)).sort()).toEqual(expectedFilenames)
   })
 
   it.each(artifacts)(
@@ -84,21 +141,66 @@ describe('optimized homepage method materials', () => {
   )
 
   it(
-    'atomically replaces artifacts, removes stale files, and reruns deterministically',
+    'committed artifacts are fresh for the pinned Sharp settings',
     async () => {
-      const stale = path.join(outputDirectory, 'stale.webp')
-      await copyFile(
-        path.join(outputDirectory, 'inspiration01-640.webp'),
-        stale,
-      )
+      for (const { name, targetWidth } of artifacts) {
+        const generated = await sharp(
+          path.join(inspirationDirectory, `${name}.jpg`),
+        )
+          .rotate()
+          .resize({ width: targetWidth, withoutEnlargement: true })
+          .webp({ quality: 82, effort: 5 })
+          .toBuffer()
+        const committed = await readFile(
+          path.join(
+            outputDirectory,
+            `${name}-${targetWidth}.webp`,
+          ),
+        )
 
-      const firstRun = await execFileAsync(process.execPath, [optimizer])
-      const firstHashes = await artifactHashes()
-      const secondRun = await execFileAsync(process.execPath, [optimizer])
-      const secondHashes = await artifactHashes()
+        expect(hash(committed)).toBe(hash(generated))
+        expect(committed.equals(generated)).toBe(true)
+      }
+    },
+    30_000,
+  )
 
-      expect((await readdir(outputDirectory)).sort()).toEqual(expectedFilenames)
+  it(
+    'keeps the prior full target set intact when generation fails late',
+    async () => {
+      const { root, target } = await createFixture()
+      const before = await directoryHashes(target)
+
+      await expect(
+        runFixtureOptimizer(root, {
+          METHOD_IMAGE_TEST_FAIL_AFTER: '11',
+        }),
+      ).rejects.toMatchObject({
+        stderr: expect.stringContaining(
+          'Injected method image failure after 11 artifacts',
+        ),
+      })
+
+      expect(await directoryHashes(target)).toEqual(before)
+      expect(await transactionResidue(root)).toEqual([])
+    },
+    30_000,
+  )
+
+  it(
+    'publishes an exact fresh set atomically and reruns deterministically',
+    async () => {
+      const { root, target } = await createFixture()
+
+      const firstRun = await runFixtureOptimizer(root)
+      const firstHashes = await directoryHashes(target)
+      await writeFile(path.join(target, 'stale.webp'), 'stale artifact')
+      const secondRun = await runFixtureOptimizer(root)
+      const secondHashes = await directoryHashes(target)
+
+      expect((await readdir(target)).sort()).toEqual(expectedFilenames)
       expect(secondHashes).toEqual(firstHashes)
+      expect(await transactionResidue(root)).toEqual([])
       expect(firstRun.stdout).toMatch(
         /^Generated 12 WebP files: \d+ original bytes -> \d+ responsive bytes\n$/,
       )

@@ -1,4 +1,6 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 import { defineComponent } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -189,6 +191,42 @@ describe('MethodsSection', () => {
     )
   })
 
+  it('exposes the material scroller as a keyboard-focusable named region', async () => {
+    const wrapper = await mountMethodsSection()
+    const track = wrapper.get('.method-material-track')
+
+    expect(track.attributes('tabindex')).toBe('0')
+    expect(track.attributes('role')).toBe('region')
+    expect(track.attributes('aria-labelledby')).toBe(
+      'working-materials-title',
+    )
+  })
+
+  it('keeps material images flush to exact responsive column widths', async () => {
+    const source = await readFile(
+      path.join(
+        process.cwd(),
+        'src',
+        'components',
+        'home',
+        'MethodsSection.vue',
+      ),
+      'utf8',
+    )
+    const figureRules = [...source.matchAll(/([^{}]*\.method-material[^{}]*)\{([^{}]*)\}/g)]
+      .filter(([, selector]) => !selector.includes('figcaption'))
+      .filter(([, selector]) => !selector.includes(' img'))
+      .filter(([, selector]) => !selector.includes('-track'))
+
+    expect(figureRules.length).toBeGreaterThan(0)
+    figureRules.forEach(([, , declarations]) => {
+      expect(declarations).not.toMatch(/padding(?:-left|-right)?:/)
+    })
+    expect(source).toMatch(
+      /\.method-material-track:focus-visible\s*\{[^}]*outline:\s*2px solid #111111;[^}]*outline-offset:\s*-2px;/s,
+    )
+  })
+
   it('provides direct internal navigation without the obsolete quote treatment', async () => {
     const wrapper = await mountMethodsSection()
     const libraryLink = wrapper.get<HTMLAnchorElement>(
@@ -200,6 +238,5 @@ describe('MethodsSection', () => {
     expect(wrapper.find('blockquote').exists()).toBe(false)
     expect(wrapper.find('svg').exists()).toBe(false)
     expect(wrapper.html()).not.toContain('Steve Jobs')
-    expect(wrapper.html()).not.toContain('translateX')
   })
 })

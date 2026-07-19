@@ -76,6 +76,8 @@ defineProps<{
 
         <div
           class="method-material-track"
+          role="region"
+          tabindex="0"
           aria-labelledby="working-materials-title"
         >
           <figure
@@ -273,14 +275,12 @@ defineProps<{
 .method-material {
   min-width: 0;
   margin: 0;
-  padding: 1.5rem clamp(1.25rem, 2.5vw, 2.25rem) 1.5rem 0;
   border-bottom: 1px solid #b7b7b0;
 }
 
 .method-material:nth-child(3n + 2),
 .method-material:nth-child(3n + 3) {
   border-left: 1px solid #b7b7b0;
-  padding-left: clamp(1.25rem, 2.5vw, 2.25rem);
 }
 
 .method-material img {
@@ -294,7 +294,13 @@ defineProps<{
 
 .method-material figcaption {
   margin-top: 0.85rem;
+  padding: 0 1rem 1.5rem;
   color: #4f4f4a;
+}
+
+.method-material-track:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -353,12 +359,10 @@ defineProps<{
 
   .method-material {
     border-bottom: 1px solid #b7b7b0;
-    padding: 1.25rem 1.25rem 1.25rem 0;
   }
 
   .method-material:nth-child(n + 2) {
     border-left: 1px solid #b7b7b0;
-    padding-left: 1.25rem;
   }
 }
 </style>

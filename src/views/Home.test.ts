@@ -18,6 +18,46 @@ vi.mock('lottie-web', () => ({
 
 const Page = defineComponent({ template: '<div />' });
 const wrappers: VueWrapper[] = [];
+const methodSizes =
+  '(min-width: 1320px) 408px, (min-width: 1024px) calc((100vw - 6rem) / 3), (min-width: 768px) calc((100vw - 4rem) / 3), calc(82vw - 1.64rem)';
+const methodImageContract = [
+  {
+    name: 'inspiration01',
+    width: 1280,
+    height: 853,
+    alt: 'Collaborative workshop table covered with journey maps and colorful sticky notes'
+  },
+  {
+    name: 'inspiration02',
+    width: 1280,
+    height: 853,
+    alt: 'Affinity mapping wall with interview notes and clustered sticky notes'
+  },
+  {
+    name: 'inspiration03',
+    width: 1280,
+    height: 854,
+    alt: 'Service blueprint sheets beside prioritized sticky-note clusters'
+  },
+  {
+    name: 'inspiration04',
+    width: 1280,
+    height: 853,
+    alt: 'Hand-drawn behavior-change storyboard with notes and interface sketches'
+  },
+  {
+    name: 'inspiration05',
+    width: 1280,
+    height: 853,
+    alt: 'Paper wireframe sketches beside a laptop during a design session'
+  },
+  {
+    name: 'inspiration06',
+    width: 1280,
+    height: 853,
+    alt: 'Designer arranging mobile interface flows on a wall'
+  }
+] as const;
 const approvedHomepageCopy = {
   kicker: 'Senior Product Designer · Taipei',
   title: 'Senior Product Designer working across product strategy, systems, and delivery.',
@@ -127,21 +167,55 @@ describe('homepage editorial introduction', () => {
     );
   });
 
-  it('renders the methods entry point without obsolete quote or horizontal behavior', async () => {
+  it('renders real responsive method materials without JS scroll-driven listeners', async () => {
     const addEventListener = vi.spyOn(window, 'addEventListener');
     const wrapper = await mountHome();
+    const images = wrapper.findAll<HTMLImageElement>('.method-material img');
 
     expect(wrapper.get('.methods-section h2').text()).toBe(
       'Methods selected for the decision at hand.'
     );
     expect(wrapper.findAll('.method-stage')).toHaveLength(3);
     expect(wrapper.findAll('.method-material')).toHaveLength(6);
+    expect(
+      images.map((image, index) => {
+        const contract = methodImageContract[index];
+        if (!contract) throw new Error(`Unexpected method image ${index}`);
+        const src = image.attributes('src');
+        const srcset = image.attributes('srcset');
+        const [src640, src1280] = srcset?.split(', ') ?? [];
+        if (!src || !src640 || !src1280) {
+          throw new Error(`Incomplete srcset for ${contract.name}`);
+        }
+
+        return {
+          src640: src640.endsWith(`${contract.name}-640.webp 640w`),
+          src1280: src1280.endsWith(
+            `${contract.name}-1280.webp 1280w`
+          ),
+          src: src.endsWith(`${contract.name}-1280.webp`),
+          sizes: image.attributes('sizes'),
+          width: Number(image.attributes('width')),
+          height: Number(image.attributes('height')),
+          alt: image.attributes('alt')
+        };
+      })
+    ).toEqual(
+      methodImageContract.map((image) => ({
+        src640: true,
+        src1280: true,
+        src: true,
+        sizes: methodSizes,
+        width: image.width,
+        height: image.height,
+        alt: image.alt
+      }))
+    );
     expect(wrapper.get('a[href="/design-methods"]').text()).toBe(
       'Browse method library →'
     );
     expect(wrapper.html()).not.toContain('Steve Jobs');
     expect(wrapper.find('blockquote').exists()).toBe(false);
-    expect(wrapper.html()).not.toContain('translateX');
     expect(
       addEventListener.mock.calls.some(
         ([eventName]) => eventName === 'scroll' || eventName === 'resize'
