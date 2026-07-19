@@ -1,4 +1,4 @@
-import { mkdir, rename, rm, stat } from 'node:fs/promises'
+import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -89,6 +89,29 @@ for (const { folder, names } of groups) {
       }
     }
   }
+}
+
+for (const { folder, names } of groups) {
+  const outputDirectory = path.join(
+    repositoryRoot,
+    'src',
+    'assets',
+    'images',
+    folder,
+    'optimized',
+  )
+  const expected = new Set(
+    names.flatMap((name) => [
+      `${name}-640.webp`,
+      `${name}-1280.webp`,
+    ]),
+  )
+  const files = await readdir(outputDirectory)
+  await Promise.all(
+    files
+      .filter((file) => file.endsWith('.webp') && !expected.has(file))
+      .map((file) => rm(path.join(outputDirectory, file))),
+  )
 }
 
 process.stdout.write(

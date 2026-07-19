@@ -85,7 +85,7 @@ const failedImages = ref(new Set<string>())
 let active = false
 
 const imageKey = (image: (typeof props.images)[number]) =>
-  typeof image === 'string' ? image : image.id || image.src
+  typeof image === 'string' ? image : `${image.id}:${image.src}`
 const imageSource = (image: (typeof props.images)[number]) =>
   typeof image === 'string' ? image : image.src
 const imageSrcset = (image: (typeof props.images)[number]) =>

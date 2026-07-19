@@ -213,6 +213,29 @@ describe('ImageModal', () => {
     expect(top.emitted('close')).toHaveLength(1)
   })
 
+  it('contains Tab in the top dialog when focus starts in an underlying dialog', async () => {
+    mountModal({ open: true, title: 'Underlying' })
+    await settleFocus()
+    mountModal({ open: true, title: 'Top' })
+    await settleFocus()
+    const closes = Array.from(
+      document.body.querySelectorAll<HTMLButtonElement>(
+        'button[aria-label="Close image viewer"]',
+      ),
+    )
+    closes[0].focus()
+    const tab = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      bubbles: true,
+      cancelable: true,
+    })
+
+    closes[0].dispatchEvent(tab)
+
+    expect(tab.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(closes[1])
+  })
+
   it('restores prior overflow and focus when unmounted while open', async () => {
     document.documentElement.style.overflow = 'visible'
     document.body.style.overflow = 'auto'
@@ -375,5 +398,28 @@ describe('ImageModal', () => {
         (status) => status.textContent?.trim(),
       ),
     ).toEqual(['Online Reservation screen 2 is unavailable.'])
+  })
+
+  it('shows a replacement URL when an object image keeps the same id', async () => {
+    const wrapper = mountModal({
+      open: true,
+      images: [{ id: 'screen', src: '/old.jpg' }],
+    })
+    await settleFocus()
+    document
+      .body
+      .querySelector<HTMLImageElement>('img[src="/old.jpg"]')
+      ?.dispatchEvent(new Event('error'))
+    await nextTick()
+
+    await wrapper.setProps({
+      images: [{ id: 'screen', src: '/replacement.jpg' }],
+    })
+    await nextTick()
+
+    expect(
+      document.body.querySelector('img[src="/replacement.jpg"]'),
+    ).not.toBeNull()
+    expect(document.body.querySelector('[role="status"]')).toBeNull()
   })
 })

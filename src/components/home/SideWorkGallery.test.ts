@@ -100,12 +100,26 @@ describe('SideWorkGallery', () => {
       'Coffee Shop',
       'Online Payment',
     ])
-    expect(projectButtons.map((button) => button.get('p').text())).toEqual([
+    expect(
+      projectButtons.map((button) =>
+        button.get('.side-project__description').text(),
+      ),
+    ).toEqual([
       'Restaurant booking flow',
       'Focus assistant',
       'Website & ordering',
       'Mobile payment UI',
     ])
+    projectButtons.forEach((button) => {
+      expect(
+        button.find('h1,h2,h3,h4,h5,h6,p,div,section,article').exists(),
+      ).toBe(false)
+      const title = button.get('.side-project__title').text()
+      const description = button.get('.side-project__description').text()
+      expect(button.attributes('aria-label')).toBe(
+        `${title}: ${description}. View screens`,
+      )
+    })
   })
 
   it('provides optimized responsive sources and intrinsic dimensions', () => {
@@ -124,6 +138,20 @@ describe('SideWorkGallery', () => {
       expect(image.attributes('sizes')).toBeTruthy()
       expect(Number(image.attributes('width'))).toBeGreaterThan(0)
       expect(Number(image.attributes('height'))).toBeGreaterThan(0)
+    })
+    const covers = wrapper.findAll<HTMLImageElement>('.side-project__media img')
+    covers.forEach((image) => {
+      expect(image.attributes('sizes')).toBe(
+        '(min-width: 1440px) 648px, (min-width: 1024px) calc((100vw - 7.5rem) / 2), (min-width: 768px) calc((100vw - 5.5rem) / 2), calc(100vw - 2rem)',
+      )
+    })
+    const galleryImages = wrapper.findAll<HTMLImageElement>(
+      '.visual-work img, .photography img',
+    )
+    galleryImages.forEach((image) => {
+      expect(image.attributes('sizes')).toBe(
+        '(min-width: 1440px) 424px, (min-width: 1024px) calc((100vw - 9rem) / 3), (min-width: 640px) calc((100vw - 5.5rem) / 2), calc(100vw - 2rem)',
+      )
     })
   })
 
@@ -184,7 +212,9 @@ describe('SideWorkGallery', () => {
     modalImages.forEach((image) => {
       expect(image.src).toMatch(/optimized\/.+-1280\.webp$/)
       expect(image.srcset).toContain('-640.webp 640w')
-      expect(image.sizes).toBeTruthy()
+      expect(image.sizes).toBe(
+        '(min-width: 1200px) 576px, (min-width: 768px) calc((100vw - 2rem) / 2), calc(100vw - 2rem)',
+      )
       expect(image.width).toBeGreaterThan(0)
       expect(image.height).toBeGreaterThan(0)
     })

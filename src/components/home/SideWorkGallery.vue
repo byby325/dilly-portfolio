@@ -78,12 +78,14 @@ const uiImage = (name: string) => {
     name,
     width,
     height,
-    '(min-width: 768px) 50vw, 100vw',
+    '(min-width: 1200px) 576px, (min-width: 768px) calc((100vw - 2rem) / 2), calc(100vw - 2rem)',
   )
 }
 
 const gallerySizes =
-  '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
+  '(min-width: 1440px) 424px, (min-width: 1024px) calc((100vw - 9rem) / 3), (min-width: 640px) calc((100vw - 5.5rem) / 2), calc(100vw - 2rem)'
+const sideProjectSizes =
+  '(min-width: 1440px) 648px, (min-width: 1024px) calc((100vw - 7.5rem) / 2), (min-width: 768px) calc((100vw - 5.5rem) / 2), calc(100vw - 2rem)'
 
 const sideProjects: SideProject[] = [
   {
@@ -318,6 +320,7 @@ const markGalleryImageFailed = (imageId: string) => {
             :key="project.name"
             class="side-project"
             type="button"
+            :aria-label="`${project.name}: ${project.description}. View screens`"
             @click="openProject(project)"
           >
             <span class="side-project__media">
@@ -325,7 +328,7 @@ const markGalleryImageFailed = (imageId: string) => {
                 v-if="!failedCovers.has(project.name)"
                 :src="project.cover.src"
                 :srcset="project.cover.srcset"
-                :sizes="project.cover.sizes"
+                :sizes="sideProjectSizes"
                 :width="project.cover.width"
                 :height="project.cover.height"
                 :alt="`${project.name} interface preview`"
@@ -339,7 +342,9 @@ const markGalleryImageFailed = (imageId: string) => {
             </span>
             <span class="side-project__copy">
               <span class="side-project__title">{{ project.name }}</span>
-              <p>{{ project.description }}</p>
+              <span class="side-project__description">
+                {{ project.description }}
+              </span>
               <span class="side-project__action" aria-hidden="true">
                 View screens →
               </span>
@@ -508,7 +513,7 @@ const markGalleryImageFailed = (imageId: string) => {
   letter-spacing: -0.03em;
 }
 
-.side-project__copy p {
+.side-project__description {
   grid-column: 1;
   margin: 0;
   color: #555550;

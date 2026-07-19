@@ -1,6 +1,8 @@
-import { stat } from 'node:fs/promises'
+import { copyFile, readdir, stat } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
@@ -8,6 +10,12 @@ import { describe, expect, it } from 'vitest'
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
+)
+const execFileAsync = promisify(execFile)
+const optimizer = path.join(
+  repositoryRoot,
+  'scripts',
+  'optimize-side-work-images.mjs',
 )
 
 const groups = [
@@ -45,6 +53,26 @@ describe('optimized side-work media', () => {
     expect(artifacts).toHaveLength(68)
   })
 
+  it('contains exactly the expected filenames with no stale extras', async () => {
+    for (const { folder, names } of groups) {
+      const directory = path.join(
+        repositoryRoot,
+        'src',
+        'assets',
+        'images',
+        folder,
+        'optimized',
+      )
+      const expected = names
+        .flatMap((name) => [`${name}-640.webp`, `${name}-1280.webp`])
+        .sort()
+      const actual = (await readdir(directory))
+        .filter((name) => name.endsWith('.webp'))
+        .sort()
+      expect(actual).toEqual(expected)
+    }
+  })
+
   it.each(artifacts)(
     '$folder/$name-$targetWidth.webp is valid, bounded, and smaller',
     async ({ folder, name, targetWidth }) => {
@@ -72,5 +100,31 @@ describe('optimized side-work media', () => {
       expect(metadata.width).toBeLessThanOrEqual(targetWidth)
       expect(outputStats.size).toBeLessThan(sourceStats.size)
     },
+  )
+
+  it(
+    'removes stale optimized WebP files without touching originals',
+    async () => {
+      const directory = path.join(
+        repositoryRoot,
+        'src',
+        'assets',
+        'images',
+        'visual-design',
+      )
+      const source = path.join(directory, 'visual01.jpg')
+      const sourceSize = (await stat(source)).size
+      const stale = path.join(directory, 'optimized', 'stale.webp')
+      await copyFile(
+        path.join(directory, 'optimized', 'visual01-640.webp'),
+        stale,
+      )
+
+      await execFileAsync(process.execPath, [optimizer])
+
+      await expect(stat(stale)).rejects.toMatchObject({ code: 'ENOENT' })
+      expect((await stat(source)).size).toBe(sourceSize)
+    },
+    15_000,
   )
 })
