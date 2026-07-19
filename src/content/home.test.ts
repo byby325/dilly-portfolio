@@ -1,12 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import router from '../router';
 import { contact, methodStages, practiceItems, projects } from './home';
+
+vi.mock('../views/Home.vue', () => ({ default: {} }));
 
 describe('homepage content', () => {
   it('publishes four unique internal case studies', () => {
     expect(projects).toHaveLength(4);
     expect(new Set(projects.map((project) => project.id)).size).toBe(4);
     expect(projects.every((project) => project.to.startsWith('/project/'))).toBe(true);
+    for (const project of projects) {
+      expect(router.resolve(project.to).matched.length, project.to).toBeGreaterThan(0);
+    }
   });
 
   it('represents strategy, systems, and delivery', () => {
@@ -23,6 +29,9 @@ describe('homepage content', () => {
       '/design-methods/ideation',
       '/design-methods/implementation'
     ]);
+    for (const stage of methodStages) {
+      expect(router.resolve(stage.to).matched.length, stage.to).toBeGreaterThan(0);
+    }
   });
 
   it('uses the approved contact purpose and excludes template phrases', () => {
