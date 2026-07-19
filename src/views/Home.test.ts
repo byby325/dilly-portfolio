@@ -43,7 +43,11 @@ async function mountHome() {
       { path: '/project/moodzine', component: Page },
       { path: '/project/firefoxlite', component: Page },
       { path: '/project/iotion', component: Page },
-      { path: '/project/blossom', component: Page }
+      { path: '/project/blossom', component: Page },
+      { path: '/design-methods', component: Page },
+      { path: '/design-methods/inspiration', component: Page },
+      { path: '/design-methods/ideation', component: Page },
+      { path: '/design-methods/implementation', component: Page }
     ]
   });
 
@@ -121,5 +125,27 @@ describe('homepage editorial introduction', () => {
         height: project.coverHeight
       }))
     );
+  });
+
+  it('renders the methods entry point without obsolete quote or horizontal behavior', async () => {
+    const addEventListener = vi.spyOn(window, 'addEventListener');
+    const wrapper = await mountHome();
+
+    expect(wrapper.get('.methods-section h2').text()).toBe(
+      'Methods selected for the decision at hand.'
+    );
+    expect(wrapper.findAll('.method-stage')).toHaveLength(3);
+    expect(wrapper.findAll('.method-material')).toHaveLength(6);
+    expect(wrapper.get('a[href="/design-methods"]').text()).toBe(
+      'Browse method library →'
+    );
+    expect(wrapper.html()).not.toContain('Steve Jobs');
+    expect(wrapper.find('blockquote').exists()).toBe(false);
+    expect(wrapper.html()).not.toContain('translateX');
+    expect(
+      addEventListener.mock.calls.some(
+        ([eventName]) => eventName === 'scroll' || eventName === 'resize'
+      )
+    ).toBe(false);
   });
 });
