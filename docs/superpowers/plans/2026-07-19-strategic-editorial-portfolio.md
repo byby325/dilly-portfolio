@@ -25,6 +25,7 @@
 - `src/components/home/MethodsSection.vue` — Marquee, method links, and working materials.
 - `src/components/home/ImageModal.vue` — accessible image viewer with focus restoration.
 - `src/components/home/ImageModal.test.ts` — modal keyboard, focus, and scroll-lock tests.
+- `src/views/Home.test.ts` — approved homepage copy, project-link, and layout contracts.
 - `src/components/Marquee.test.ts` — pause and reduced-motion tests.
 - `src/composables/useGsapEntrance.ts` — scoped, reduced-motion-aware GSAP lifecycle.
 - `src/composables/useGsapEntrance.test.ts` — animation bypass and cleanup tests.
@@ -349,6 +350,8 @@ export interface ProjectSummary {
   type: string
   focus: string
   cover: string
+  coverWidth: number
+  coverHeight: number
   to: string
 }
 
@@ -377,6 +380,8 @@ export const projects: ProjectSummary[] = [
       '../assets/images/projects/project-1/cover/projectCover-moodzine.webp',
       import.meta.url,
     ).href,
+    coverWidth: 1600,
+    coverHeight: 1067,
     to: '/project/moodzine',
   },
   {
@@ -389,6 +394,8 @@ export const projects: ProjectSummary[] = [
       '../assets/images/projects/project-2/cover/projectCover-firefoxLite.webp',
       import.meta.url,
     ).href,
+    coverWidth: 1600,
+    coverHeight: 1066,
     to: '/project/firefoxlite',
   },
   {
@@ -401,6 +408,8 @@ export const projects: ProjectSummary[] = [
       '../assets/images/projects/project-3/cover/projectCover-iotion.webp',
       import.meta.url,
     ).href,
+    coverWidth: 1449,
+    coverHeight: 966,
     to: '/project/iotion',
   },
   {
@@ -413,6 +422,8 @@ export const projects: ProjectSummary[] = [
       '../assets/images/projects/project-4/cover/projectCover-blossom.webp',
       import.meta.url,
     ).href,
+    coverWidth: 1600,
+    coverHeight: 1067,
     to: '/project/blossom',
   },
 ]
@@ -1050,6 +1061,7 @@ git commit -m "feat: add scoped homepage entrance motion"
 - Create: `src/components/home/HomeHero.vue`
 - Create: `src/components/home/ProjectIndex.vue`
 - Create: `src/components/home/PracticeSection.vue`
+- Create: `src/views/Home.test.ts`
 - Modify: `src/views/Home.vue`
 
 - [ ] **Step 1: Create `HomeHero.vue`**
@@ -1107,8 +1119,8 @@ Render every project as a `RouterLink` with:
     <img
       :src="project.cover"
       :alt="`${project.title} case study cover`"
-      width="1600"
-      height="1000"
+      :width="project.coverWidth"
+      :height="project.coverHeight"
       loading="lazy"
     />
   </div>
