@@ -90,7 +90,7 @@ const skills = {
             Dilly Chen <span class="text-primary-400 font-light text-display-md">— Resume</span>
           </h1>
           <p class="mt-4 text-primary-600 max-w-xl">
-            Senior Product Designer · Taipei, Taiwan · Available for SaaS product collaborations.
+            Senior Product Designer · Taipei, Taiwan · SaaS product strategy, systems, and delivery.
           </p>
         </div>
         <div v-reveal class="flex flex-wrap gap-3">
@@ -194,7 +194,7 @@ const skills = {
                 <span class="relative inline-block w-1.5 h-1.5 rounded-full bg-primary-900" />
               </span>
               <span class="text-xs font-semibold tracking-[0.2em] uppercase text-primary-500">
-                Open to opportunities · 2026
+                Professional contact · 2026
               </span>
               <span class="hairline flex-1 ml-2" />
             </div>
@@ -202,13 +202,10 @@ const skills = {
             <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 md:items-center">
               <div class="md:col-span-7">
                 <h3 class="text-2xl md:text-[2rem] leading-[1.15] font-display font-semibold tracking-tight text-primary-900 text-balance">
-                  Hiring a senior product designer?
-                  <br class="hidden md:inline" />
-                  <span class="text-primary-500 font-light">Let's get the kick-off scheduled.</span>
+                  Speaking, consulting, and professional conversations
                 </h3>
                 <p class="mt-4 text-primary-600 max-w-xl leading-relaxed">
-                  I'm open to full-time SaaS product roles and selective design collaborations.
-                  Tell me what you're building and I'll send back a short note on how I'd help.
+                  For speaking invitations, product design consultations, or coffee chats, reach me by email or LinkedIn.
                 </p>
               </div>
 

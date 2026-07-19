@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import ProjectNavbar from '../components/ProjectNavbar.vue'
+
+const router = useRouter()
 
 // 定義專案頁面中的導航項目
 const navItems = [
@@ -14,16 +16,8 @@ const navItems = [
   { id: 'conclusion', title: '結論' }
 ]
 
-// 回到首頁並滾動到 selected-projects 部分
 function backToHome() {
-  setTimeout(() => {
-    const selectedProjectsSection = document.getElementById('selected-projects')
-    if (selectedProjectsSection) {
-      selectedProjectsSection.scrollIntoView({ behavior: 'smooth' })
-    } else {
-      window.scrollTo({ top: 800, behavior: 'smooth' })
-    }
-  }, 300)
+  router.push({ path: '/', hash: '#selected-projects' })
 }
 </script>
 

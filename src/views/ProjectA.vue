@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import ProjectNavbar from '../components/ProjectNavbar.vue'
+
+const router = useRouter()
 
 // 定義專案頁面中的導航項目
 const navItems = [
@@ -14,21 +16,8 @@ const navItems = [
   { id: 'project-reflection', title: '反思與回饋' }
 ];
 
-// 回到首頁並滾動到 selected-projects 部分
 function backToHome() {
-  // 這個函數會在路由導航完成後執行
-  setTimeout(() => {
-    const selectedProjectsSection = document.getElementById('selected-projects');
-    if (selectedProjectsSection) {
-      selectedProjectsSection.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      // 如果找不到元素，則嘗試使用窗口滾動到估計位置
-      window.scrollTo({
-        top: 800, // 估計的位置，可能需要根據實際頁面調整
-        behavior: 'smooth'
-      });
-    }
-  }, 300); // 增加延遲時間確保頁面加載完成
+  router.push({ path: '/', hash: '#selected-projects' })
 }
 </script>
 

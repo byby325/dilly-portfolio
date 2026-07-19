@@ -39,7 +39,7 @@ const expertiseTags = [
   '數據分析',
   '設計系統',
   '專案管理',
-  '設計流程管理',
+  'DesignOps / 設計流程管理',
 ]
 
 interface Tool {
@@ -130,17 +130,16 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
           <span class="eyebrow eyebrow-accent eyebrow-dot mb-6">About</span>
           <h1 class="text-display-xl text-balance font-display font-bold">
             Hi, I'm Dilly
-            <span class="inline-block ml-2 origin-bottom-right hover:rotate-12 transition-transform duration-500">👋</span>
           </h1>
           <div class="space-y-4 mt-6 max-w-2xl text-pretty">
             <p class="text-lg md:text-xl text-primary-700 leading-relaxed">
-              我是擁有五年經驗的資深產品設計師，專注於打造 SaaS 數位產品，擅長從用戶需求出發，結合商業目標與互動設計，提供 end-to-end 解決方案。
+              我是擁有五年產品設計經驗的 Senior Product Designer，主要參與 SaaS 產品。工作範圍從需求探索、產品策略、interaction design 到 release，也持續投入 Design System 與 workflow improvement。
             </p>
             <p class="text-base text-primary-600 leading-relaxed">
-              一路走來持續跨領域學習，累積了研究、分析、設計、測試及前端基礎開發等多元能力。具備 Scrum 團隊開發經驗，對 DesignOps 有深厚興趣。
+              我長期在 Scrum team 中與 PM、engineer、QA 協作，從 refinement、設計驗證到 implementation review 都保持參與。研究與商業限制會一起進入設計判斷，而不是在完成畫面後才補充。
             </p>
             <p class="text-base text-primary-600 leading-relaxed">
-              致力於優化設計流程、降低跨部門溝通成本，並推動設計知識的傳承與團隊成長。我相信以使用者為中心的設計，能創造超越期待的產品體驗。
+              近年的工作也包含 design workflow automation、Figma templates 與 sprint communication improvement，讓團隊流程效率提升至少 20%。
             </p>
           </div>
           <div class="flex flex-wrap gap-3 mt-8">
@@ -181,7 +180,7 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
           <div class="lg:col-span-6">
             <SectionHeader
               eyebrow="Expertise"
-              title="What I bring to the table"
+              title="Product practice"
               subtitle="從探討需求、定義問題到原型測試與後期數據分析 — 我能在 SaaS 產品的各個階段提供端到端的支援。"
             />
             <div v-reveal.stagger class="mt-8 flex flex-wrap gap-2.5">
@@ -200,7 +199,7 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
           <div class="lg:col-span-5">
             <SectionHeader
               eyebrow="Tools"
-              title="Tools of the trade"
+              title="Working tools"
               subtitle="主要使用 Figma 設計介面與原型，搭配 Cursor 開發，並使用 Notion、Jira、Confluence 等專案管理工具。"
             />
             <div v-reveal.stagger class="mt-8 grid grid-cols-5 gap-x-4 gap-y-6">
@@ -347,7 +346,7 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
       <div class="shell">
         <SectionHeader
           eyebrow="Community &amp; Writing"
-          title="Sharing what I learn"
+          title="Talks &amp; writing"
           subtitle="設計的價值不只存在於產品本身，也在於分享與傳承。透過演講、文章和工作坊，我把實戰經驗帶給更多設計師，與社群夥伴共同成長。"
         />
 
