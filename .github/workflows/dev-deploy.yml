@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '20.19.0'
           cache: 'npm'
@@ -25,16 +25,58 @@ jobs:
         run: npm run lint
 
       - name: Type check
-        run: npm run type-check || echo "Type check failed but continuing"
+        run: npm run type-check
+
+      - name: Test
+        run: npm run test:run
 
       - name: Build
-        run: npm run build || npx vite build
+        run: npm run build
 
       - name: Deploy to Firebase Testing
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: '${{ secrets.GITHUB_TOKEN }}'
-          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}'
-          projectId: dilly-portfolio
-          channelId: testing
-          target: testing
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEY_FILE="$RUNNER_TEMP/firebase-key.json"
+          cleanup() {
+            rm -f "$KEY_FILE"
+          }
+          trap cleanup EXIT
+          umask 077
+
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT:-}" ]; then
+            echo "::error::Firebase credentials are unavailable."
+            exit 1
+          fi
+
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$KEY_FILE"
+          python3 - "$KEY_FILE" <<'PY'
+          import json
+          import sys
+
+          required_fields = ('type', 'project_id', 'client_email', 'private_key')
+
+          try:
+              with open(sys.argv[1], encoding='utf-8') as key_file:
+                  credentials = json.load(key_file)
+          except (OSError, json.JSONDecodeError):
+              print("::error::Firebase credentials are invalid.", file=sys.stderr)
+              raise SystemExit(1)
+
+          if not isinstance(credentials, dict) or any(
+              not credentials.get(field) for field in required_fields
+          ):
+              print("::error::Firebase credentials are invalid.", file=sys.stderr)
+              raise SystemExit(1)
+
+          print("Firebase credentials validated.")
+          PY
+
+          export GOOGLE_APPLICATION_CREDENTIALS="$KEY_FILE"
+          ./node_modules/.bin/firebase --version
+          ./node_modules/.bin/firebase deploy \
+            --only hosting:testing \
+            --project dilly-portfolio \
+            --non-interactive
