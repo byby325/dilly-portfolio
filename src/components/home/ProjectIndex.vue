@@ -47,7 +47,7 @@ useGsapEntrance(root, '.project-row', { stagger: 0.1 });
             />
           </span>
 
-          <span class="project-row__arrow" aria-hidden="true">↗</span>
+          <span class="project-row__arrow" aria-hidden="true">→</span>
         </RouterLink>
       </div>
     </div>
@@ -142,7 +142,7 @@ useGsapEntrance(root, '.project-row', { stagger: 0.1 });
   max-width: 36rem;
   margin: 0.75rem 0 0;
   color: #555550;
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -167,6 +167,7 @@ useGsapEntrance(root, '.project-row', { stagger: 0.1 });
   right: 0;
   font-size: 1rem;
   line-height: 1;
+  transition: transform 180ms ease;
 }
 
 .project-row:hover {
@@ -178,8 +179,26 @@ useGsapEntrance(root, '.project-row', { stagger: 0.1 });
   transform: scale(1.01);
 }
 
+.project-row:hover .project-row__arrow,
+.project-row:focus-visible .project-row__arrow {
+  transform: translateX(0.2rem);
+}
+
 .project-row:focus-visible {
   outline: 2px solid #111111;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-row__media img,
+  .project-row__arrow {
+    transition: none;
+  }
+
+  .project-row:hover .project-row__media img,
+  .project-row:hover .project-row__arrow,
+  .project-row:focus-visible .project-row__arrow {
+    transform: none;
+  }
 }
 
 @media (max-width: 767px) {

@@ -18,6 +18,22 @@ vi.mock('lottie-web', () => ({
 
 const Page = defineComponent({ template: '<div />' });
 const wrappers: VueWrapper[] = [];
+const approvedHomepageCopy = {
+  kicker: 'Senior Product Designer · Taipei',
+  title: 'Senior Product Designer working across product strategy, systems, and delivery.',
+  supportingCopy:
+    'I work with PM, engineering, and QA from product framing through release. Research and business constraints guide decisions the team can act on.',
+  facts: [
+    ['Current focus', 'SaaS product design'],
+    ['Working style', 'Research to release'],
+    ['Also working on', 'Design systems · DesignOps']
+  ],
+  practiceDescriptions: [
+    'Clarify the problem, scope, constraints, and decision criteria before moving into solutions.',
+    'Build reusable patterns, templates, and workflows that reduce repeated work.',
+    'Stay involved through refinement, implementation, QA, and release.'
+  ]
+} as const;
 
 async function mountHome() {
   const router = createRouter({
@@ -56,14 +72,19 @@ describe('homepage editorial introduction', () => {
   it('renders the approved hero and product practice content', async () => {
     const wrapper = await mountHome();
 
-    expect(wrapper.get('h1').text()).toBe(
-      'Senior Product Designer working across product strategy, systems, and delivery.'
-    );
-    expect(wrapper.text()).toContain('Senior Product Designer · Taipei');
-    expect(wrapper.text()).toContain('Current focus');
-    expect(wrapper.text()).toContain('SaaS product design');
+    expect(wrapper.get('.hero-kicker').text()).toBe(approvedHomepageCopy.kicker);
+    expect(wrapper.get('h1').text()).toBe(approvedHomepageCopy.title);
+    expect(wrapper.get('.hero-copy').text()).toBe(approvedHomepageCopy.supportingCopy);
+    expect(
+      wrapper.findAll('.hero-fact').map((fact) => [
+        fact.get('dt').text(),
+        fact.get('dd').text()
+      ])
+    ).toEqual(approvedHomepageCopy.facts);
     expect(wrapper.get('#product-practice h2').text()).toBe('Product Practice');
-    expect(wrapper.findAll('#product-practice li')).toHaveLength(3);
+    expect(wrapper.findAll('.practice-item').map((item) => item.get('p').text())).toEqual(
+      approvedHomepageCopy.practiceDescriptions
+    );
   });
 
   it('renders every selected project as one accessible case-study link', async () => {
@@ -83,6 +104,9 @@ describe('homepage editorial introduction', () => {
       'IOTION case study cover',
       'Blossom case study cover'
     ]);
+    expect(
+      projectLinks.map((link) => link.get('.project-row__arrow').text())
+    ).toEqual(['→', '→', '→', '→']);
     expect(
       projectLinks.map((link) => {
         const image = link.get('img');

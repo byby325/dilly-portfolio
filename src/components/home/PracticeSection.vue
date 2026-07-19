@@ -99,7 +99,7 @@ defineProps<{
   max-width: 34ch;
   margin: 1rem 0 0;
   color: #555550;
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
