@@ -248,44 +248,6 @@ body {
   }
 }
 
-/* =========================================================
-   Marquee — pausable on hover
-   ========================================================= */
-.marquee {
-  display: flex;
-  width: 100%;
-  overflow: hidden;
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 8%,
-    #000 92%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 8%,
-    #000 92%,
-    transparent 100%
-  );
-}
-.marquee__track {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  min-width: 100%;
-  animation: marquee linear infinite;
-}
-.marquee:hover .marquee__track {
-  animation-play-state: paused;
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-100%);
-  }
-}
-
 /* Italic display accent — uses italic + slight grey to introduce contrast without colour */
 .gradient-text {
   font-style: italic;

@@ -1,53 +1,81 @@
 <script setup lang="ts">
-import type {
-  AnimationItem,
-  BMEnterFrameEvent,
-} from 'lottie-web'
+import type { AnimationItem, BMEnterFrameEvent, LottiePlayer } from 'lottie-web'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-// 定義元件的屬性
 const props = defineProps({
-  // 動畫 JSON 文件路徑 (必須是位於 public/animations 目錄中的文件)
   path: {
     type: String,
-    required: true
+    required: true,
   },
-  // 是否循環播放
   loop: {
     type: Boolean,
-    default: true
+    default: true,
   },
-  // 是否自動播放
   autoplay: {
     type: Boolean,
-    default: true
+    default: true,
   },
-  // 播放速度
   speed: {
     type: Number,
-    default: 1
+    default: 1,
   },
-  // 動畫類別名稱，用於自定義樣式
   className: {
     type: String,
-    default: ''
+    default: '',
   },
-  // SVG 顏色
   color: {
     type: String,
-    default: ''
-  }
+    default: '',
+  },
 })
 
-// 定義事件
-const emit = defineEmits(['complete', 'loopComplete', 'enterFrame', 'ready'])
+const emit = defineEmits<{
+  complete: []
+  loopComplete: []
+  enterFrame: [event: BMEnterFrameEvent]
+  ready: []
+  error: [error: Error]
+}>()
 
-// 動畫容器參考
 const container = ref<HTMLElement | null>(null)
-// 動畫實例
 let animation: AnimationItem | null = null
-let cancelled = false
+let playerPromise: Promise<LottiePlayer> | null = null
+let motionQuery: MediaQueryList | null = null
 let prefersReducedMotion = false
+let cancelled = false
+let generation = 0
+
+function toError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error))
+}
+
+function getLottiePlayer(): Promise<LottiePlayer> {
+  if (!playerPromise) {
+    playerPromise = import('lottie-web')
+      .then((module) => module.default)
+      .catch((error: unknown) => {
+        playerPromise = null
+        throw toError(error)
+      })
+  }
+
+  return playerPromise
+}
+
+function applyColor() {
+  if (!props.color || !container.value) {
+    return
+  }
+
+  const svgElements = container.value.querySelectorAll(
+    'svg path, svg circle, svg ellipse, svg rect, svg polygon',
+  )
+  svgElements.forEach((element) => {
+    if (element instanceof SVGElement) {
+      element.setAttribute('stroke', props.color)
+    }
+  })
+}
 
 function onComplete() {
   emit('complete')
@@ -66,100 +94,178 @@ function onDOMLoaded() {
     animation?.goToAndStop(0, true)
   }
 
+  applyColor()
   emit('ready')
+}
 
-  if (props.color && container.value) {
-    const svgElements = container.value.querySelectorAll(
-      'svg path, svg circle, svg ellipse, svg rect, svg polygon',
-    )
-    svgElements.forEach((path) => {
-      if (path instanceof SVGElement) {
-        path.setAttribute('stroke', props.color)
-      }
-    })
+function destroyAnimation() {
+  if (!animation) {
+    return
+  }
+
+  animation.removeEventListener('complete', onComplete)
+  animation.removeEventListener('loopComplete', onLoopComplete)
+  animation.removeEventListener('enterFrame', onEnterFrame)
+  animation.removeEventListener('DOMLoaded', onDOMLoaded)
+  animation.destroy()
+  animation = null
+}
+
+function syncMotionPlayback() {
+  if (!animation) {
+    return
+  }
+
+  if (prefersReducedMotion) {
+    animation.loop = false
+    animation.goToAndStop(0, true)
+    return
+  }
+
+  animation.loop = props.loop
+  if (props.autoplay) {
+    animation.play()
+  } else {
+    animation.pause()
   }
 }
 
-// 元件掛載時初始化動畫
-onMounted(async () => {
+function onMotionPreferenceChange(event: MediaQueryListEvent) {
+  prefersReducedMotion = event.matches
+  syncMotionPlayback()
+}
+
+function isCurrentRequest(requestGeneration: number, animationContainer: HTMLElement) {
+  return (
+    !cancelled &&
+    generation === requestGeneration &&
+    container.value === animationContainer
+  )
+}
+
+async function loadAnimation(
+  requestGeneration: number,
+  animationContainer: HTMLElement,
+  path: string,
+) {
+  try {
+    const player = await getLottiePlayer()
+    if (!isCurrentRequest(requestGeneration, animationContainer)) {
+      return
+    }
+
+    animation = player.loadAnimation({
+      container: animationContainer,
+      renderer: 'svg',
+      loop: prefersReducedMotion ? false : props.loop,
+      autoplay: prefersReducedMotion ? false : props.autoplay,
+      path,
+    })
+    animation.setSpeed(props.speed)
+    animation.addEventListener('complete', onComplete)
+    animation.addEventListener('loopComplete', onLoopComplete)
+    animation.addEventListener('enterFrame', onEnterFrame)
+    animation.addEventListener('DOMLoaded', onDOMLoaded)
+  } catch (error: unknown) {
+    if (!isCurrentRequest(requestGeneration, animationContainer)) {
+      return
+    }
+
+    destroyAnimation()
+    emit('error', toError(error))
+  }
+}
+
+function recreateAnimation() {
   const animationContainer = container.value
-  if (!animationContainer || !props.path) {
+  const path = props.path
+  const requestGeneration = ++generation
+
+  destroyAnimation()
+  if (!animationContainer || !path || cancelled) {
     return
   }
 
-  prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const lottieModule = await import('lottie-web')
+  void loadAnimation(requestGeneration, animationContainer, path)
+}
 
-  if (cancelled || container.value !== animationContainer) {
-    return
-  }
+watch(
+  () => props.speed,
+  (speed) => {
+    animation?.setSpeed(speed)
+  },
+)
 
-  animation = lottieModule.default.loadAnimation({
-    container: animationContainer,
-    renderer: 'svg',
-    loop: prefersReducedMotion ? false : props.loop,
-    autoplay: prefersReducedMotion ? false : props.autoplay,
-    path: props.path,
-  })
+watch(
+  () => props.loop,
+  (loop) => {
+    if (animation) {
+      animation.loop = prefersReducedMotion ? false : loop
+    }
+  },
+)
 
-  animation.setSpeed(props.speed)
-  animation.addEventListener('complete', onComplete)
-  animation.addEventListener('loopComplete', onLoopComplete)
-  animation.addEventListener('enterFrame', onEnterFrame)
-  animation.addEventListener('DOMLoaded', onDOMLoaded)
+watch(
+  () => props.autoplay,
+  (autoplay) => {
+    if (!animation || prefersReducedMotion) {
+      return
+    }
+
+    if (autoplay) {
+      animation.play()
+    } else {
+      animation.pause()
+    }
+  },
+)
+
+watch(
+  () => props.color,
+  () => {
+    applyColor()
+  },
+)
+
+watch(
+  () => props.path,
+  () => {
+    recreateAnimation()
+  },
+)
+
+onMounted(() => {
+  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  prefersReducedMotion = motionQuery.matches
+  motionQuery.addEventListener('change', onMotionPreferenceChange)
+  recreateAnimation()
 })
 
-// 監視屬性變化
-watch(() => props.speed, (newSpeed) => {
-  if (animation) {
-    animation.setSpeed(newSpeed)
-  }
-})
-
-watch(() => props.loop, (newLoop) => {
-  if (animation) {
-    animation.loop = prefersReducedMotion ? false : newLoop
-  }
-})
-
-// 元件卸載時銷毀動畫實例，釋放資源
 onBeforeUnmount(() => {
   cancelled = true
-  if (animation) {
-    animation.removeEventListener('complete', onComplete)
-    animation.removeEventListener('loopComplete', onLoopComplete)
-    animation.removeEventListener('enterFrame', onEnterFrame)
-    animation.removeEventListener('DOMLoaded', onDOMLoaded)
-    animation.destroy()
-    animation = null
-  }
+  generation += 1
+  motionQuery?.removeEventListener('change', onMotionPreferenceChange)
+  motionQuery = null
+  destroyAnimation()
 })
 
-// 向父元件暴露的方法
 defineExpose({
-  // 播放動畫
   play: () => {
     if (!prefersReducedMotion) animation?.play()
   },
-  // 暫停動畫
   pause: () => animation?.pause(),
-  // 停止動畫
   stop: () => animation?.stop(),
-  // 設置播放速度
   setSpeed: (speed: number) => animation?.setSpeed(speed),
-  // 設置播放方向 (1=正向, -1=反向)
   setDirection: (direction: number) => {
     if (direction === 1 || direction === -1) animation?.setDirection(direction)
   },
-  // 跳轉到特定幀並播放
-  goToAndPlay: (frame: number, isFrame: boolean = true) => animation?.goToAndPlay(frame, isFrame),
-  // 跳轉到特定幀並停止
-  goToAndStop: (frame: number, isFrame: boolean = true) => animation?.goToAndStop(frame, isFrame),
-  // 播放特定段落
-  playSegments: (segments: [number, number][], forceFlag: boolean = false) => 
+  goToAndPlay: (frame: number, isFrame: boolean = true) =>
+    animation?.goToAndPlay(frame, isFrame),
+  goToAndStop: (frame: number, isFrame: boolean = true) =>
+    animation?.goToAndStop(frame, isFrame),
+  playSegments: (segments: [number, number][], forceFlag: boolean = false) =>
     animation?.playSegments(segments, forceFlag),
-  // 獲取動畫總幀數
-  getDuration: (inFrames: boolean = true) => animation?.getDuration(inFrames)
+  getDuration: (inFrames: boolean = true) => animation?.getDuration(inFrames),
 })
 </script>
 

@@ -14,6 +14,8 @@ interface Props {
   separator?: string
   /** className applied to each item */
   itemClass?: string
+  /** accessible name for the pausable marquee region */
+  ariaLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -23,6 +25,7 @@ const props = withDefaults(defineProps<Props>(), {
   separator: '→',
   items: () => [],
   itemClass: '',
+  ariaLabel: 'Animated process stages; focus or hover to pause',
 })
 
 const repeatedItems = computed(() => {
@@ -45,7 +48,7 @@ const trackStyle = computed(() => ({
     role="region"
     data-marquee
     tabindex="0"
-    aria-label="Animated process stages; focus or hover to pause"
+    :aria-label="ariaLabel"
   >
     <div class="marquee__track" :style="trackStyle" role="list">
       <span
@@ -58,6 +61,7 @@ const trackStyle = computed(() => ({
         ]"
         :role="repetition === 0 ? 'listitem' : undefined"
         :aria-hidden="repetition > 0 ? 'true' : undefined"
+        :inert="repetition > 0 ? true : undefined"
       >
         <slot :item="item" :index="i">{{ item }}</slot>
         <span v-if="separator" class="ml-6 opacity-40">{{ separator }}</span>
@@ -67,6 +71,7 @@ const trackStyle = computed(() => ({
       class="marquee__track marquee__track--duplicate"
       :style="trackStyle"
       aria-hidden="true"
+      inert
     >
       <span
         v-for="({ item }, i) in repeatedItems"
@@ -103,7 +108,7 @@ const trackStyle = computed(() => ({
 }
 
 .marquee:hover .marquee__track,
-.marquee:focus-visible .marquee__track {
+.marquee:focus-within .marquee__track {
   animation-play-state: paused;
 }
 
