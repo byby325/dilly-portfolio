@@ -1881,3 +1881,30 @@ Expected:
 - Worktree is clean.
 - The branch contains the design-doc commit, plan commit, and the implementation commits listed above.
 - No production deployment has occurred.
+
+---
+
+## Implementation Record — 2026-07-19
+
+Tasks 1–12 were completed on `feat/strategic-editorial-redesign`.
+
+- Automated gate: lint, type-check, 215 tests, and production build pass.
+- Production audit: zero vulnerabilities.
+- Development audit: five moderate advisories remain in `firebase-tools`
+  transitive dependencies (`@opentelemetry/core`, `gaxios`, and `uuid`).
+  npm's suggested forced fix would downgrade the pinned CLI from `15.24.0`
+  to `14.23.0`, so the breaking downgrade was not applied.
+- Browser verification covered `/`, About, Experience, all four case studies,
+  the Methods index, and all three Methods detail routes.
+- Responsive checks covered 375, 768, 1024, and 1440 px without page-level
+  horizontal overflow.
+- Keyboard checks covered the mobile menu, image modal focus trap, Escape,
+  focus restoration, and method scroller access.
+- Reduced-motion contracts cover GSAP, Marquee, Lottie, router scrolling, and
+  View Transition animations.
+- The case-study return regression found during browser testing was replaced
+  with route-bound, transition-lifecycle scrolling and cancellation tests.
+- Four homepage covers are WebP files between roughly 32 and 61 KB.
+- Side Work and Methods responsive-image batches reduce their source sets by
+  roughly 52–76%, depending on the gallery.
+- No production deployment was performed from this feature branch.
