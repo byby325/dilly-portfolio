@@ -12,12 +12,12 @@ const expectedVisualMedia = [
     caption: 'Editorial newspaper study',
   },
   {
-    alt: 'Monochrome museum-foundation editorial poster and booklet',
-    caption: 'Museum editorial study',
+    alt: 'Folded Basis of Art and Design editorial poster with Chinese typography',
+    caption: 'Basis of Art and Design editorial poster',
   },
   {
-    alt: 'Open publication with geometric design forms',
-    caption: 'Geometric publication study',
+    alt: 'Front and back cover of A Crash Course in Design with geometric forms',
+    caption: 'A Crash Course in Design book cover',
   },
   {
     alt: 'Round illustrated wildlife badge and packaging set',

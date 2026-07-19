@@ -89,8 +89,8 @@ const visualImages: GalleryImage[] = [
       '../../assets/images/visual-design/visual02.jpg',
       import.meta.url,
     ).href,
-    alt: 'Monochrome museum-foundation editorial poster and booklet',
-    caption: 'Museum editorial study',
+    alt: 'Folded Basis of Art and Design editorial poster with Chinese typography',
+    caption: 'Basis of Art and Design editorial poster',
   },
   {
     id: 'geometric-publication',
@@ -98,8 +98,8 @@ const visualImages: GalleryImage[] = [
       '../../assets/images/visual-design/visual03.jpg',
       import.meta.url,
     ).href,
-    alt: 'Open publication with geometric design forms',
-    caption: 'Geometric publication study',
+    alt: 'Front and back cover of A Crash Course in Design with geometric forms',
+    caption: 'A Crash Course in Design book cover',
   },
   {
     id: 'wildlife-identity',
