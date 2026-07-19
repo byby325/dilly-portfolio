@@ -99,20 +99,16 @@ const phases: Phase[] = [
   white-space: nowrap;
 }
 
+/* Three columns cannot hold "Implementation" on a phone — it overflows its
+   box by ~43px at 375px wide. Stack instead of clipping. */
 @media (max-width: 640px) {
-  .phase-switcher__item {
-    flex-direction: column;
-    align-items: flex-start;
+  .phase-switcher {
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
-    padding: 0.5rem 0.5rem;
   }
 
-  .phase-switcher__name {
-    font-size: 0.8125rem;
-  }
-
-  .phase-switcher__label {
-    font-size: 0.625rem;
+  .phase-switcher__item {
+    padding: 0.625rem 0.75rem;
   }
 }
 </style>

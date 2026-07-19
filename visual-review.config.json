@@ -1,0 +1,30 @@
+{
+  "baseURL": "http://localhost:5173",
+  "outputDir": "./visual-review-out",
+  "deviceScaleFactor": 1,
+  "breakpoints": [
+    { "name": "mobile", "width": 375, "height": 812 },
+    { "name": "tablet", "width": 768, "height": 1024 },
+    { "name": "laptop", "width": 1024, "height": 768 },
+    { "name": "desktop", "width": 1280, "height": 900 }
+  ],
+  "routes": [
+    "/",
+    "/about",
+    "/experience",
+    "/design-methods",
+    "/design-methods/inspiration",
+    "/design-methods/ideation",
+    "/design-methods/implementation",
+    "/project/moodzine",
+    "/project/firefoxlite",
+    "/project/iotion",
+    "/project/blossom"
+  ],
+  "settle": { "waitMs": 2000, "freezeAnimations": true },
+  "checks": { "clip": true, "overlap": true, "brokenImg": true, "touchTargets": false },
+  "auth": {
+    "type": "script",
+    "initScript": "(()=>{const s=document.createElement('style');s.textContent='.reveal,.reveal-stagger,.reveal>*,.reveal-stagger>*{opacity:1!important;transform:none!important;filter:none!important}';document.documentElement.appendChild(s);})();"
+  }
+}

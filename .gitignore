@@ -34,3 +34,6 @@ playwright-report/
 
 # Local design exploration artifacts
 .superpowers/
+
+# Visual review output
+visual-review-out/
