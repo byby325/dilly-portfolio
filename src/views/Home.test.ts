@@ -3,6 +3,7 @@ import { defineComponent } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { projects } from '../content/home';
 import Home from './Home.vue';
 
 vi.mock('lottie-web', () => ({
@@ -82,5 +83,19 @@ describe('homepage editorial introduction', () => {
       'IOTION case study cover',
       'Blossom case study cover'
     ]);
+    expect(
+      projectLinks.map((link) => {
+        const image = link.get('img');
+        return {
+          width: Number(image.attributes('width')),
+          height: Number(image.attributes('height'))
+        };
+      })
+    ).toEqual(
+      projects.map((project) => ({
+        width: project.coverWidth,
+        height: project.coverHeight
+      }))
+    );
   });
 });

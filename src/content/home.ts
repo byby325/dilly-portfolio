@@ -5,6 +5,8 @@ export interface ProjectSummary {
   type: string;
   focus: string;
   cover: string;
+  coverWidth: number;
+  coverHeight: number;
   to: string;
 }
 
@@ -33,6 +35,8 @@ export const projects: ProjectSummary[] = [
       '../assets/images/projects/project-1/cover/projectCover-moodzine.webp',
       import.meta.url
     ).href,
+    coverWidth: 1600,
+    coverHeight: 1067,
     to: '/project/moodzine'
   },
   {
@@ -45,6 +49,8 @@ export const projects: ProjectSummary[] = [
       '../assets/images/projects/project-2/cover/projectCover-firefoxLite.webp',
       import.meta.url
     ).href,
+    coverWidth: 1600,
+    coverHeight: 1066,
     to: '/project/firefoxlite'
   },
   {
@@ -57,6 +63,8 @@ export const projects: ProjectSummary[] = [
       '../assets/images/projects/project-3/cover/projectCover-iotion.webp',
       import.meta.url
     ).href,
+    coverWidth: 1449,
+    coverHeight: 966,
     to: '/project/iotion'
   },
   {
@@ -69,6 +77,8 @@ export const projects: ProjectSummary[] = [
       '../assets/images/projects/project-4/cover/projectCover-blossom.webp',
       import.meta.url
     ).href,
+    coverWidth: 1600,
+    coverHeight: 1067,
     to: '/project/blossom'
   }
 ];

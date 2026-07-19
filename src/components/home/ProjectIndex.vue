@@ -40,8 +40,8 @@ useGsapEntrance(root, '.project-row', { stagger: 0.1 });
             <img
               :src="project.cover"
               :alt="`${project.title} case study cover`"
-              width="1600"
-              height="1067"
+              :width="project.coverWidth"
+              :height="project.coverHeight"
               loading="lazy"
               decoding="async"
             />
