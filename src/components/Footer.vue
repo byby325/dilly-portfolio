@@ -28,9 +28,9 @@ const links = [
     <div class="shell py-16 md:py-24">
       <div v-reveal class="grid gap-12 md:grid-cols-[minmax(0,2fr)_minmax(12rem,1fr)] md:gap-16">
         <div>
-          <h2 class="max-w-3xl text-display-lg font-display font-semibold tracking-tight text-balance">
+          <p class="footer-contact-heading">
             Speaking invitations, product design consultations, or coffee chats
-          </h2>
+          </p>
           <div class="mt-8 flex flex-col items-start gap-3 text-primary-200 sm:flex-row sm:gap-6">
             <a
               href="mailto:byby325@gmail.com"
@@ -77,3 +77,9 @@ const links = [
     </div>
   </footer>
 </template>
+
+<style scoped>
+.footer-contact-heading {
+  @apply max-w-3xl text-display-lg font-display font-semibold tracking-tight text-balance;
+}
+</style>
