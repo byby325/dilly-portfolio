@@ -7,10 +7,6 @@ p.leading-relaxed {
   line-height: 1.5;
 }
 
-.lottie-scroll {
-  cursor: pointer;
-}
-
 .arrow-down-anim {
   opacity: 0.8;
   margin-top: 16px;
@@ -37,4 +33,4 @@ p.leading-relaxed {
 /* 當圖片隱藏時，顯示佔位符 */
 img[style*="display: none"] + .fallback {
   opacity: 1;
-} 
+}

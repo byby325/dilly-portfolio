@@ -74,10 +74,6 @@
   /* Section spacing */
   --section-gap: clamp(4rem, 8vw, 9rem);
 
-  /* Cursor */
-  --cursor-size: 28px;
-  --cursor-glow: 280px;
-
   /* Legacy (retained for any old references) */
   --vt-c-white: #ffffff;
   --vt-c-white-soft: #f8f8f8;
@@ -107,7 +103,6 @@
 *::after {
   box-sizing: border-box;
   margin: 0;
-  font-weight: normal;
 }
 
 html {
@@ -125,7 +120,7 @@ body {
     Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans',
     'Helvetica Neue', sans-serif;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
-  font-size: 15px;
+  font-size: 16px;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -254,56 +249,6 @@ body {
 }
 
 /* =========================================================
-   Custom cursor — desktop only
-   ========================================================= */
-.cursor-dot,
-.cursor-glow {
-  pointer-events: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  transform: translate3d(-50%, -50%, 0);
-  border-radius: 9999px;
-  mix-blend-mode: difference;
-  display: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .cursor-dot,
-  .cursor-glow {
-    display: block;
-  }
-}
-.cursor-dot {
-  width: 8px;
-  height: 8px;
-  background: #ffffff;
-  transition:
-    width 250ms var(--ease-out-expo),
-    height 250ms var(--ease-out-expo),
-    background 250ms var(--ease-out-expo);
-}
-.cursor-glow {
-  width: var(--cursor-size);
-  height: var(--cursor-size);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  transition:
-    width 350ms var(--ease-out-expo),
-    height 350ms var(--ease-out-expo),
-    border-color 350ms var(--ease-out-expo);
-  mix-blend-mode: difference;
-}
-body.cursor--hover .cursor-dot {
-  width: 4px;
-  height: 4px;
-}
-body.cursor--hover .cursor-glow {
-  width: 56px;
-  height: 56px;
-  border-color: rgba(255, 255, 255, 0.85);
-}
-
-/* =========================================================
    Marquee — pausable on hover
    ========================================================= */
 .marquee {
@@ -341,16 +286,6 @@ body.cursor--hover .cursor-glow {
   }
 }
 
-/* =========================================================
-   Magnetic + glow utilities
-   ========================================================= */
-.magnetic {
-  display: inline-flex;
-  position: relative;
-  transition: transform 250ms var(--ease-out-expo);
-  will-change: transform;
-}
-
 /* Italic display accent — uses italic + slight grey to introduce contrast without colour */
 .gradient-text {
   font-style: italic;
@@ -384,8 +319,6 @@ body.cursor--hover .cursor-glow {
    Print
    ========================================================= */
 @media print {
-  .cursor-dot,
-  .cursor-glow,
   nav,
   footer {
     display: none !important;

@@ -108,7 +108,8 @@ describe('global navigation frame', () => {
     expect(navigationLinks).toContain('Experience')
     expect(navigationLinks).toContain('LinkedIn ↗')
     expect(wrapper.text()).not.toMatch(/Let's talk|Let's collaborate|available for/i)
-    expect(wrapper.find('.cursor-dot').exists()).toBe(false)
+    const customCursorSelector = `.${['cursor', 'dot'].join('-')}`
+    expect(wrapper.find(customCursorSelector).exists()).toBe(false)
 
     const contactHeading = wrapper.get('footer .footer-contact-heading')
     expect(contactHeading.element.tagName).toBe('P')

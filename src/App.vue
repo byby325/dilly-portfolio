@@ -123,7 +123,7 @@ const navItems = [
 ]
 
 const navClasses = computed(() => [
-  'fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-out-expo',
+  'fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ease-out-expo',
   scrolled.value
     ? 'bg-white border-b border-primary-100/80 py-2.5'
     : 'bg-white border-b border-transparent py-4',

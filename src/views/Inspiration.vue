@@ -205,7 +205,7 @@ const difficultyTone = (d: Tool['difficulty']) => {
             v-for="category in categories"
             :key="category.id"
             type="button"
-            class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ease-out-expo border"
+            class="px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 ease-out-expo border"
             :class="
               selectedCategory === category.id
                 ? 'bg-primary-900 text-white border-primary-900'
@@ -222,9 +222,7 @@ const difficultyTone = (d: Tool['difficulty']) => {
           <article
             v-for="tool in filteredTools"
             :key="tool.id"
-            v-spotlight
             class="card card-hover p-6 md:p-7 flex flex-col"
-            data-cursor-hover
           >
             <div class="flex items-start justify-between gap-3 mb-2">
               <h3 class="min-w-0 flex-1 text-lg font-display font-semibold text-primary-900 leading-snug break-words">

@@ -45,7 +45,14 @@
 @layer components {
   /* Buttons */
   .btn {
-    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-medium text-sm leading-none transition-all duration-300 ease-out-expo;
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-md font-medium text-sm leading-none duration-300 ease-out-expo;
+    transition-property:
+      color,
+      background-color,
+      border-color,
+      box-shadow,
+      transform,
+      opacity;
     will-change: transform;
   }
   .btn-primary {
@@ -82,13 +89,20 @@
 
   /* Card */
   .card {
-    @apply bg-white rounded-2xl border border-primary-100 shadow-soft transition-all duration-300 ease-out-expo;
+    @apply bg-white rounded-lg border border-primary-100 shadow-soft duration-300 ease-out-expo;
+    transition-property:
+      color,
+      background-color,
+      border-color,
+      box-shadow,
+      transform,
+      opacity;
   }
   .card-hover {
     @apply hover:shadow-card-hover hover:-translate-y-0.5 hover:border-primary-200;
   }
   .card-flush {
-    @apply rounded-3xl overflow-hidden;
+    @apply rounded-lg overflow-hidden;
   }
 
   /* Tag chips */
@@ -158,40 +172,9 @@
     opacity: 0.6;
   }
 
-  /* Spotlight on hover (mouse-tracked) — uses currentColor to adapt to context */
-  .spotlight {
-    position: relative;
-    isolation: isolate;
-    --spotlight-color: rgba(15, 23, 42, 0.10);
-  }
-  .spotlight::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      var(--cursor-glow) circle at var(--mx, 50%) var(--my, 50%),
-      var(--spotlight-color),
-      transparent 60%
-    );
-    opacity: 0;
-    transition: opacity 350ms var(--ease-out-expo);
-    pointer-events: none;
-    z-index: 0;
-    border-radius: inherit;
-  }
-  .spotlight:hover::before {
-    opacity: 1;
-  }
-  /* On dark surfaces, brighten the spotlight so it reads */
-  .bg-primary-900 .spotlight,
-  .bg-primary-950 .spotlight,
-  [class*='bg-primary-9'] .spotlight {
-    --spotlight-color: rgba(255, 255, 255, 0.10);
-  }
-
   /* Image wrap (rounded with hover zoom + reveal mask) */
   .img-wrap {
-    @apply relative overflow-hidden rounded-2xl bg-primary-100;
+    @apply relative overflow-hidden rounded-lg bg-primary-100;
   }
   .img-wrap > img {
     transition: transform 700ms var(--ease-out-expo),

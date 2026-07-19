@@ -1,30 +1,14 @@
 <script setup lang="ts">
 // cspell:words pomodoro moodzine iotion firefox
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import LottieAnimation from '../components/LottieAnimation.vue'
 import UiPlaceholder from '../components/UiPlaceholder.vue'
 import Marquee from '../components/Marquee.vue'
 import SectionHeader from '../components/SectionHeader.vue'
-import { useScrollProgress } from '../composables/useScrollProgress'
 
 import './Home.scss'
 
 const arrowDownRef = ref(null)
-const scrollProgress = useScrollProgress()
-const progressPct = computed(() => `${(scrollProgress.value * 100).toFixed(2)}%`)
-
-// Hero parallax — cursor-driven
-const heroX = ref(0)
-const heroY = ref(0)
-const onHeroMove = (e: MouseEvent) => {
-  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  heroX.value = ((e.clientX - rect.left) / rect.width - 0.5) * 12
-  heroY.value = ((e.clientY - rect.top) / rect.height - 0.5) * 12
-}
-const onHeroLeave = () => {
-  heroX.value = 0
-  heroY.value = 0
-}
 
 // =========================================================
 // Selected projects
@@ -237,21 +221,10 @@ onUnmounted(() => {
 
 <template>
   <div class="home">
-    <!-- Page top progress bar -->
-    <div
-      aria-hidden="true"
-      class="fixed top-0 left-0 h-[2px] bg-primary-900 z-[60] origin-left"
-      :style="{ width: progressPct }"
-    />
-
     <!-- =========================================================
          HERO
          ========================================================= -->
-    <section
-      class="relative aurora-bg overflow-hidden"
-      @mousemove="onHeroMove"
-      @mouseleave="onHeroLeave"
-    >
+    <section class="relative aurora-bg overflow-hidden">
       <!-- Subtle monochrome orbits -->
       <div
         aria-hidden="true"
@@ -270,7 +243,6 @@ onUnmounted(() => {
           <h1
             v-reveal
             class="text-display-2xl text-balance leading-[0.95] text-primary-950 font-display font-bold"
-            :style="{ transform: `translate3d(${heroX * 0.4}px, ${heroY * 0.4}px, 0)` }"
           >
             Hello, I'm Dilly Chen.
           </h1>
@@ -279,7 +251,6 @@ onUnmounted(() => {
           <p
             v-reveal
             class="mt-6 md:mt-8 text-xl md:text-2xl lg:text-3xl text-primary-600 leading-snug max-w-4xl text-pretty font-display font-light"
-            :style="{ transform: `translate3d(${heroX * 0.2}px, ${heroY * 0.2}px, 0)` }"
           >
             A
             <span class="text-primary-900 font-medium">Senior Product Designer</span>
@@ -289,7 +260,7 @@ onUnmounted(() => {
 
           <!-- CTAs -->
           <div v-reveal.stagger class="flex flex-wrap gap-3 mt-10">
-            <RouterLink v-magnetic="0.3" to="/about" class="btn btn-lg btn-primary group">
+            <RouterLink to="/about" class="btn btn-lg btn-primary group">
               About me
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -305,7 +276,6 @@ onUnmounted(() => {
               </svg>
             </RouterLink>
             <a
-              v-magnetic="0.3"
               href="#selected-projects"
               class="btn btn-lg btn-outline group"
             >
@@ -397,9 +367,7 @@ onUnmounted(() => {
             v-for="(p, idx) in projects"
             :key="p.id"
             v-reveal
-            v-spotlight
-            class="group relative rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur overflow-hidden transition-all duration-500 ease-out-expo hover:border-white/30 hover:bg-white/[0.06]"
-            data-cursor-hover
+            class="group relative rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur overflow-hidden transition-colors duration-500 ease-out-expo hover:border-white/30 hover:bg-white/[0.06]"
           >
             <div class="grid grid-cols-1 md:grid-cols-12 gap-0 md:gap-8 items-stretch">
               <!-- Image -->
@@ -505,10 +473,8 @@ onUnmounted(() => {
             v-for="tile in tiles"
             :key="tile.name"
             v-reveal
-            v-spotlight
             type="button"
             class="card-flush card group relative aspect-[3/2] cursor-pointer text-left overflow-hidden"
-            data-cursor-hover
             @click="showUIDetails(tile)"
           >
             <img
@@ -561,7 +527,7 @@ onUnmounted(() => {
               </h3>
             </div>
             <button
-              class="inline-flex w-10 h-10 items-center justify-center rounded-full bg-primary-100 text-primary-700 hover:bg-primary-200 transition-colors"
+              class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary-100 text-primary-700 hover:bg-primary-200 transition-colors"
               aria-label="Close modal"
               @click="closeModal"
             >
@@ -611,9 +577,7 @@ onUnmounted(() => {
           <div
             v-for="(src, i) in visualImages"
             :key="src"
-            v-spotlight
             class="img-wrap aspect-[4/3]"
-            data-cursor-hover
           >
             <img
               :src="src"

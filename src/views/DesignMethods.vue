@@ -76,10 +76,8 @@ const popular = [
           <RouterLink
             v-for="p in phases"
             :key="p.num"
-            v-spotlight
             :to="p.to"
             class="group card card-hover p-7 md:p-8 flex flex-col"
-            data-cursor-hover
           >
             <div class="flex items-baseline justify-between mb-6">
               <span class="text-xs font-mono tracking-wider text-primary-400">{{ p.num }}</span>
@@ -182,9 +180,7 @@ const popular = [
           <div
             v-for="t in popular"
             :key="t.title"
-            v-spotlight
-            class="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur p-5 transition-all duration-300 ease-out-expo hover:border-white/30 hover:bg-white/[0.06] cursor-pointer"
-            data-cursor-hover
+            class="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur p-5 transition-colors duration-300 ease-out-expo hover:border-white/30 hover:bg-white/[0.06]"
           >
             <h3 class="font-display font-semibold text-white">{{ t.title }}</h3>
             <p class="text-sm text-primary-300 mt-1">{{ t.desc }}</p>

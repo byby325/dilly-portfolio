@@ -145,7 +145,6 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
           </div>
           <div class="flex flex-wrap gap-3 mt-8">
             <a
-              v-magnetic="0.3"
               href="https://www.linkedin.com/in/dilly-chen/"
               target="_blank"
               rel="noopener noreferrer"
@@ -189,7 +188,7 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
               <span
                 v-for="t in expertiseTags"
                 :key="t"
-                class="px-4 py-2 rounded-full bg-white border border-primary-200 text-primary-800 text-sm font-medium shadow-soft hover:border-primary-900 hover:-translate-y-0.5 transition-all duration-300 ease-out-expo"
+                class="px-4 py-2 rounded-full bg-white border border-primary-200 text-primary-800 text-sm font-medium shadow-soft hover:border-primary-900 hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-300 ease-out-expo"
               >{{ t }}</span>
             </div>
           </div>
@@ -208,11 +207,9 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
               <div
                 v-for="tool in tools"
                 :key="tool.name"
-                v-spotlight
                 class="group flex flex-col items-center gap-2"
-                data-cursor-hover
               >
-                <div class="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center rounded-2xl bg-white border border-primary-100 shadow-soft transition-all duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:shadow-card">
+                <div class="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center rounded-2xl bg-white border border-primary-100 shadow-soft transition-[box-shadow,transform] duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:shadow-card">
                   <img
                     :src="tool.src"
                     :alt="`${tool.name} logo`"
@@ -358,9 +355,7 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
           <article
             v-for="(t, i) in talks"
             :key="i"
-            v-spotlight
             class="card card-hover overflow-hidden flex flex-col"
-            data-cursor-hover
           >
             <div class="img-wrap aspect-[16/9] rounded-none">
               <img
@@ -413,9 +408,7 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
           <div
             v-for="(b, i) in besides"
             :key="i"
-            v-spotlight
             class="img-wrap aspect-[3/2]"
-            data-cursor-hover
           >
             <img
               :src="b.src"
