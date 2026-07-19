@@ -37,4 +37,4 @@ jobs:
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}'
           projectId: dilly-portfolio
           channelId: testing
-          target: testing 
+          target: testing
