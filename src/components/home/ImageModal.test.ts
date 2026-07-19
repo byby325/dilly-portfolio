@@ -1,6 +1,6 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import ImageModal from './ImageModal.vue'
 
@@ -95,6 +95,20 @@ describe('ImageModal', () => {
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
 
+  it('emits close when the close button is clicked', async () => {
+    const wrapper = mountModal()
+    await settleFocus()
+
+    document
+      .body
+      .querySelector<HTMLButtonElement>(
+        'button[aria-label="Close image viewer"]',
+      )
+      ?.click()
+
+    expect(wrapper.emitted('close')).toHaveLength(1)
+  })
+
   it('restores prior overflow and trigger focus when open changes to false', async () => {
     document.documentElement.style.overflow = 'clip'
     document.body.style.overflow = 'scroll'
@@ -126,6 +140,45 @@ describe('ImageModal', () => {
     expect(document.documentElement.style.overflow).toBe('visible')
     expect(document.body.style.overflow).toBe('auto')
     expect(document.activeElement).toBe(trigger)
+  })
+
+  it('balances one keydown listener and restores scroll styles across repeated cycles', async () => {
+    document.documentElement.style.overflow = 'clip'
+    document.body.style.overflow = 'scroll'
+    const addListener = vi.spyOn(document, 'addEventListener')
+    const removeListener = vi.spyOn(document, 'removeEventListener')
+    const wrapper = mountModal({ open: false })
+
+    await wrapper.setProps({ open: true })
+    await settleFocus()
+    await wrapper.setProps({ open: true })
+    await settleFocus()
+    expect(
+      addListener.mock.calls.filter(([type]) => type === 'keydown'),
+    ).toHaveLength(1)
+
+    await wrapper.setProps({ open: false })
+    await settleFocus()
+    expect(document.documentElement.style.overflow).toBe('clip')
+    expect(document.body.style.overflow).toBe('scroll')
+
+    await wrapper.setProps({ open: true })
+    await settleFocus()
+    wrapper.unmount()
+
+    const keydownAdds = addListener.mock.calls.filter(
+      ([type]) => type === 'keydown',
+    )
+    const keydownRemoves = removeListener.mock.calls.filter(
+      ([type]) => type === 'keydown',
+    )
+    expect(keydownAdds).toHaveLength(2)
+    expect(keydownRemoves).toHaveLength(2)
+    expect(keydownRemoves.map(([, listener]) => listener)).toEqual(
+      keydownAdds.map(([, listener]) => listener),
+    )
+    expect(document.documentElement.style.overflow).toBe('clip')
+    expect(document.body.style.overflow).toBe('scroll')
   })
 
   it('contains forward and backward Tab focus inside the active dialog', async () => {
@@ -193,5 +246,23 @@ describe('ImageModal', () => {
     await wrapper.setProps({ open: false })
     await settleFocus()
     expect(document.activeElement).toBe(trigger)
+  })
+
+  it('replaces a failed image with its descriptive unavailable message', async () => {
+    mountModal()
+    await settleFocus()
+    const firstFigure = document.body.querySelector<HTMLElement>(
+      '.image-viewer__images figure',
+    )
+
+    firstFigure
+      ?.querySelector<HTMLImageElement>('img')
+      ?.dispatchEvent(new Event('error'))
+    await nextTick()
+
+    expect(firstFigure?.querySelector('img')).toBeNull()
+    expect(firstFigure?.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      'Online Reservation screen 1 is unavailable.',
+    )
   })
 })

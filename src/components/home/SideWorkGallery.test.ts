@@ -6,6 +6,60 @@ import SideWorkGallery from './SideWorkGallery.vue'
 
 const wrappers: VueWrapper[] = []
 
+const expectedVisualMedia = [
+  {
+    alt: 'Folded editorial newspaper with bold Chinese typography',
+    caption: 'Editorial newspaper study',
+  },
+  {
+    alt: 'Monochrome museum-foundation editorial poster and booklet',
+    caption: 'Museum editorial study',
+  },
+  {
+    alt: 'Open publication with geometric design forms',
+    caption: 'Geometric publication study',
+  },
+  {
+    alt: 'Round illustrated wildlife badge and packaging set',
+    caption: 'Wildlife identity study',
+  },
+  {
+    alt: 'Mobile application identity and interface presentation board',
+    caption: 'Mobile interface identity study',
+  },
+  {
+    alt: 'Two numbered beverage bottles with botanical styling',
+    caption: 'Beverage packaging study',
+  },
+] as const
+
+const expectedPhotographyMedia = [
+  {
+    alt: 'Iridescent glass object among dried leaves',
+    caption: 'Iridescent still life',
+  },
+  {
+    alt: 'Overhead coffee workspace with cups, notebook, and laptop',
+    caption: 'Coffee workspace still life',
+  },
+  {
+    alt: 'Craft beer, bread, and snack still life',
+    caption: 'Beer and food still life',
+  },
+  {
+    alt: 'Decorated glassware and flowers on a white set',
+    caption: 'Floral glassware still life',
+  },
+  {
+    alt: 'Perfume bottle against a coral light',
+    caption: 'Perfume product study',
+  },
+  {
+    alt: 'Beer bottle and filled glass against teal light',
+    caption: 'Beer product study',
+  },
+] as const
+
 afterEach(() => {
   wrappers.splice(0).forEach((wrapper) => wrapper.unmount())
   document.documentElement.style.overflow = ''
@@ -49,6 +103,44 @@ describe('SideWorkGallery', () => {
       'Website & ordering',
       'Mobile payment UI',
     ])
+  })
+
+  it('describes every visual and photography image with meaningful alt text and captions', () => {
+    const wrapper = mount(SideWorkGallery, { attachTo: document.body })
+    wrappers.push(wrapper)
+
+    const readMedia = (selector: string) =>
+      wrapper.findAll(selector).map((figure) => ({
+        alt: figure.get('img').attributes('alt'),
+        caption: figure.get('figcaption').text(),
+      }))
+
+    expect(readMedia('.visual-work figure')).toEqual(expectedVisualMedia)
+    expect(readMedia('.photography figure')).toEqual(expectedPhotographyMedia)
+  })
+
+  it('replaces failed visual and photography images with one-shot fallbacks', async () => {
+    const wrapper = mount(SideWorkGallery, { attachTo: document.body })
+    wrappers.push(wrapper)
+    const visualFigure = wrapper.findAll('.visual-work figure')[0]
+    const photographyFigure = wrapper.findAll('.photography figure')[0]
+
+    await visualFigure.get('img').trigger('error')
+    await photographyFigure.get('img').trigger('error')
+    await nextTick()
+
+    expect(visualFigure.find('img').exists()).toBe(false)
+    expect(photographyFigure.find('img').exists()).toBe(false)
+    expect(visualFigure.get('[role="status"]').text()).toBe('Image unavailable')
+    expect(photographyFigure.get('[role="status"]').text()).toBe(
+      'Image unavailable',
+    )
+
+    await nextTick()
+    expect(visualFigure.findAll('[role="status"]')).toHaveLength(1)
+    expect(photographyFigure.findAll('[role="status"]')).toHaveLength(1)
+    expect(visualFigure.find('img').exists()).toBe(false)
+    expect(photographyFigure.find('img').exists()).toBe(false)
   })
 
   it('opens one image dialog with the selected project title', async () => {

@@ -10,6 +10,13 @@ interface SideProject {
   images: string[]
 }
 
+interface GalleryImage {
+  id: string
+  src: string
+  alt: string
+  caption: string
+}
+
 const uiImage = (name: string) =>
   new URL(`../../assets/images/ui-design/${name}.jpg`, import.meta.url).href
 
@@ -66,25 +73,124 @@ const sideProjects: SideProject[] = [
   },
 ]
 
-const visualImages = Array.from({ length: 6 }, (_, index) => {
-  const number = String(index + 1).padStart(2, '0')
-  return new URL(
-    `../../assets/images/visual-design/visual${number}.jpg`,
-    import.meta.url,
-  ).href
-})
+const visualImages: GalleryImage[] = [
+  {
+    id: 'editorial-newspaper',
+    src: new URL(
+      '../../assets/images/visual-design/visual01.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Folded editorial newspaper with bold Chinese typography',
+    caption: 'Editorial newspaper study',
+  },
+  {
+    id: 'museum-editorial',
+    src: new URL(
+      '../../assets/images/visual-design/visual02.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Monochrome museum-foundation editorial poster and booklet',
+    caption: 'Museum editorial study',
+  },
+  {
+    id: 'geometric-publication',
+    src: new URL(
+      '../../assets/images/visual-design/visual03.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Open publication with geometric design forms',
+    caption: 'Geometric publication study',
+  },
+  {
+    id: 'wildlife-identity',
+    src: new URL(
+      '../../assets/images/visual-design/visual04.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Round illustrated wildlife badge and packaging set',
+    caption: 'Wildlife identity study',
+  },
+  {
+    id: 'mobile-interface-identity',
+    src: new URL(
+      '../../assets/images/visual-design/visual05.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Mobile application identity and interface presentation board',
+    caption: 'Mobile interface identity study',
+  },
+  {
+    id: 'beverage-packaging',
+    src: new URL(
+      '../../assets/images/visual-design/visual06.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Two numbered beverage bottles with botanical styling',
+    caption: 'Beverage packaging study',
+  },
+]
 
-const photographyImages = Array.from({ length: 6 }, (_, index) => {
-  const number = String(index + 1).padStart(2, '0')
-  return new URL(
-    `../../assets/images/photography/photography${number}.jpg`,
-    import.meta.url,
-  ).href
-})
+const photographyImages: GalleryImage[] = [
+  {
+    id: 'iridescent-still-life',
+    src: new URL(
+      '../../assets/images/photography/photography01.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Iridescent glass object among dried leaves',
+    caption: 'Iridescent still life',
+  },
+  {
+    id: 'coffee-workspace',
+    src: new URL(
+      '../../assets/images/photography/photography02.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Overhead coffee workspace with cups, notebook, and laptop',
+    caption: 'Coffee workspace still life',
+  },
+  {
+    id: 'beer-and-food',
+    src: new URL(
+      '../../assets/images/photography/photography03.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Craft beer, bread, and snack still life',
+    caption: 'Beer and food still life',
+  },
+  {
+    id: 'floral-glassware',
+    src: new URL(
+      '../../assets/images/photography/photography04.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Decorated glassware and flowers on a white set',
+    caption: 'Floral glassware still life',
+  },
+  {
+    id: 'perfume-product',
+    src: new URL(
+      '../../assets/images/photography/photography05.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Perfume bottle against a coral light',
+    caption: 'Perfume product study',
+  },
+  {
+    id: 'beer-product',
+    src: new URL(
+      '../../assets/images/photography/photography06.jpg',
+      import.meta.url,
+    ).href,
+    alt: 'Beer bottle and filled glass against teal light',
+    caption: 'Beer product study',
+  },
+]
 
 const selectedProject = ref<SideProject | null>(null)
 const modalOpen = ref(false)
 const failedCovers = ref(new Set<string>())
+const failedGalleryImages = ref(new Set<string>())
 
 const openProject = (project: SideProject) => {
   selectedProject.value = project
@@ -98,6 +204,11 @@ const closeProject = () => {
 const markCoverFailed = (projectName: string) => {
   if (failedCovers.value.has(projectName)) return
   failedCovers.value = new Set(failedCovers.value).add(projectName)
+}
+
+const markGalleryImageFailed = (imageId: string) => {
+  if (failedGalleryImages.value.has(imageId)) return
+  failedGalleryImages.value = new Set(failedGalleryImages.value).add(imageId)
 }
 </script>
 
@@ -153,14 +264,19 @@ const markCoverFailed = (projectName: string) => {
         </header>
 
         <div class="image-study-grid">
-          <figure v-for="(image, index) in visualImages" :key="image">
+          <figure v-for="image in visualImages" :key="image.id">
             <img
-              :src="image"
-              :alt="`Visual work ${index + 1}`"
+              v-if="!failedGalleryImages.has(image.id)"
+              :src="image.src"
+              :alt="image.alt"
               loading="lazy"
               decoding="async"
+              @error="markGalleryImageFailed(image.id)"
             />
-            <figcaption>Visual study {{ String(index + 1).padStart(2, '0') }}</figcaption>
+            <p v-else class="image-study-grid__fallback" role="status">
+              Image unavailable
+            </p>
+            <figcaption>{{ image.caption }}</figcaption>
           </figure>
         </div>
       </div>
@@ -176,14 +292,19 @@ const markCoverFailed = (projectName: string) => {
         </header>
 
         <div class="image-study-grid">
-          <figure v-for="(image, index) in photographyImages" :key="image">
+          <figure v-for="image in photographyImages" :key="image.id">
             <img
-              :src="image"
-              :alt="`Photograph ${index + 1}`"
+              v-if="!failedGalleryImages.has(image.id)"
+              :src="image.src"
+              :alt="image.alt"
               loading="lazy"
               decoding="async"
+              @error="markGalleryImageFailed(image.id)"
             />
-            <figcaption>Photograph {{ String(index + 1).padStart(2, '0') }}</figcaption>
+            <p v-else class="image-study-grid__fallback" role="status">
+              Image unavailable
+            </p>
+            <figcaption>{{ image.caption }}</figcaption>
           </figure>
         </div>
       </div>
@@ -326,6 +447,17 @@ const markCoverFailed = (projectName: string) => {
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.image-study-grid__fallback {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  background: #e6e5e0;
+  color: #6b6b65;
+  font-size: 0.875rem;
+  place-items: center;
 }
 
 .image-study-grid figcaption {
