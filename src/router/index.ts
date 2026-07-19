@@ -1,8 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
-
-const PAGE_TRANSITION_SCROLL_DELAY_MS = 450
-const REDUCED_MOTION_SCROLL_DELAY_MS = 50
+import {
+  cancelPendingPageTransitionScroll,
+  waitForPageTransitionScroll,
+} from './pageTransitionScroll'
 
 // 解決 TypeScript 錯誤
 declare module 'vue-router' {
@@ -83,6 +84,8 @@ const router = createRouter({
   ],
   // 路由切換時的捲動行為：有 hash 就到 hash，否則回到頂部
   scrollBehavior(to, from, savedPosition) {
+    cancelPendingPageTransitionScroll()
+
     if (savedPosition) return savedPosition
 
     const reduced =
@@ -96,17 +99,9 @@ const router = createRouter({
         behavior: reduced ? undefined : ('smooth' as const),
       }
 
-      // `out-in` keeps the incoming route unmounted until the leave transition
-      // finishes, so defer selector lookup during client-side navigation.
+      // `out-in` keeps the incoming route unmounted until its enter lifecycle.
       if (from.matched.length > 0 && to.fullPath !== from.fullPath) {
-        return new Promise((resolve) => {
-          window.setTimeout(
-            () => resolve(position),
-            reduced
-              ? REDUCED_MOTION_SCROLL_DELAY_MS
-              : PAGE_TRANSITION_SCROLL_DELAY_MS,
-          )
-        })
+        return waitForPageTransitionScroll(to.fullPath, position)
       }
 
       return position

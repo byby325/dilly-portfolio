@@ -1,9 +1,18 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { defineComponent, nextTick } from 'vue'
+import {
+  defineComponent,
+  nextTick,
+  type Component,
+  type SetupContext,
+} from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App.vue'
+import {
+  cancelPendingPageTransitionScroll,
+  waitForPageTransitionScroll,
+} from './router/pageTransitionScroll'
 
 const Page = defineComponent({
   template: '<div>Page content</div>',
@@ -66,7 +75,10 @@ function installDesktopBreakpoint() {
   }
 }
 
-async function mountApp(path = '/') {
+async function mountApp(
+  path = '/',
+  stubs: Record<string, Component> = {},
+) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -84,6 +96,7 @@ async function mountApp(path = '/') {
     attachTo: document.body,
     global: {
       plugins: [router],
+      stubs,
     },
   })
   mountedApps.push(wrapper)
@@ -92,6 +105,7 @@ async function mountApp(path = '/') {
 }
 
 afterEach(() => {
+  cancelPendingPageTransitionScroll()
   mountedApps.splice(0).forEach((wrapper) => wrapper.unmount())
   document.documentElement.style.overflow = ''
   document.body.style.overflow = ''
@@ -99,6 +113,33 @@ afterEach(() => {
 })
 
 describe('global navigation frame', () => {
+  it('completes pending route scrolling from the page transition lifecycle', async () => {
+    let afterPageEnter: (() => void) | undefined
+    const TransitionProbe = defineComponent({
+      props: {
+        name: String,
+      },
+      setup(
+        props,
+        { attrs, slots }: Pick<SetupContext, 'attrs' | 'slots'>,
+      ) {
+        if (props.name === 'page') {
+          afterPageEnter = attrs.onAfterEnter as () => void
+        }
+        return () => slots.default?.()
+      },
+    })
+    const pending = waitForPageTransitionScroll('/', {
+      el: '#selected-projects',
+    })
+
+    await mountApp('/', { transition: TransitionProbe })
+
+    expect(afterPageEnter).toBeTypeOf('function')
+    afterPageEnter?.()
+    await expect(pending).resolves.toEqual({ el: '#selected-projects' })
+  })
+
   it('exposes the editorial navigation and the exact footer contact contract', async () => {
     const { wrapper } = await mountApp()
     const navigationLinks = wrapper.find('nav').findAll('a').map((link) => link.text())

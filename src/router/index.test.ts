@@ -6,11 +6,16 @@ vi.mock('../views/Home.vue', () => ({
 }))
 
 import router from './index'
+import {
+  cancelPendingPageTransitionScroll,
+  completePageTransitionScroll,
+} from './pageTransitionScroll'
 
 const routeFor = (path: string) =>
   router.resolve(path) as Parameters<RouterScrollBehavior>[0]
 
 afterEach(() => {
+  cancelPendingPageTransitionScroll()
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -69,6 +74,7 @@ describe('production router contract', () => {
       null,
     )
     await vi.runAllTimersAsync()
+    completePageTransitionScroll('/#work')
 
     await expect(hashPosition).resolves.toEqual({
       el: '#work',
@@ -81,7 +87,7 @@ describe('production router contract', () => {
     })
   })
 
-  it('waits for the outgoing page transition before resolving a cross-page hash position', async () => {
+  it('does not resolve a cross-page hash position from elapsed time alone', async () => {
     vi.useFakeTimers()
     vi.spyOn(window, 'matchMedia').mockReturnValue({
       matches: false,
@@ -100,14 +106,41 @@ describe('production router contract', () => {
     void Promise.resolve(position).then(() => {
       resolved = true
     })
-    await vi.advanceTimersByTimeAsync(420)
-    expect(resolved).toBe(false)
     await vi.runAllTimersAsync()
+    expect(resolved).toBe(false)
+
+    expect(completePageTransitionScroll('/about')).toBe(false)
+    expect(resolved).toBe(false)
+    expect(completePageTransitionScroll('/#selected-projects')).toBe(true)
     await expect(position).resolves.toEqual({
       el: '#selected-projects',
       top: 80,
       behavior: 'smooth',
     })
+  })
+
+  it('cancels a stale hash position when a newer navigation starts', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: false,
+    } as MediaQueryList)
+    const scrollBehavior = router.options
+      .scrollBehavior as RouterScrollBehavior
+
+    const stalePosition = scrollBehavior(
+      routeFor('/#selected-projects'),
+      routeFor('/project/moodzine'),
+      null,
+    )
+    scrollBehavior(routeFor('/about'), routeFor('/'), null)
+
+    let staleResult: unknown = 'pending'
+    void Promise.resolve(stalePosition).then((position) => {
+      staleResult = position
+    })
+    await Promise.resolve()
+
+    expect(staleResult).toBe(false)
   })
 
   it('keeps smooth scrolling when reduced motion is not preferred', () => {
