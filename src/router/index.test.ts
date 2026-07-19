@@ -11,6 +11,7 @@ const routeFor = (path: string) =>
   router.resolve(path) as Parameters<RouterScrollBehavior>[0]
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
@@ -54,23 +55,58 @@ describe('production router contract', () => {
     expect(matchMedia).not.toHaveBeenCalled()
   })
 
-  it('disables smooth scrolling when reduced motion is preferred', () => {
+  it('disables smooth scrolling when reduced motion is preferred', async () => {
+    vi.useFakeTimers()
     vi.spyOn(window, 'matchMedia').mockReturnValue({
       matches: true,
     } as MediaQueryList)
     const scrollBehavior = router.options
       .scrollBehavior as RouterScrollBehavior
 
-    expect(scrollBehavior(routeFor('/#work'), routeFor('/about'), null)).toEqual(
-      {
-        el: '#work',
-        top: 80,
-        behavior: undefined,
-      },
+    const hashPosition = scrollBehavior(
+      routeFor('/#work'),
+      routeFor('/about'),
+      null,
     )
+    await vi.runAllTimersAsync()
+
+    await expect(hashPosition).resolves.toEqual({
+      el: '#work',
+      top: 80,
+      behavior: undefined,
+    })
     expect(scrollBehavior(routeFor('/about'), routeFor('/'), null)).toEqual({
       top: 0,
       behavior: undefined,
+    })
+  })
+
+  it('waits for the outgoing page transition before resolving a cross-page hash position', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: false,
+    } as MediaQueryList)
+    const scrollBehavior = router.options
+      .scrollBehavior as RouterScrollBehavior
+
+    const position = scrollBehavior(
+      routeFor('/#selected-projects'),
+      routeFor('/project/moodzine'),
+      null,
+    )
+
+    expect(position).toBeInstanceOf(Promise)
+    let resolved = false
+    void Promise.resolve(position).then(() => {
+      resolved = true
+    })
+    await vi.advanceTimersByTimeAsync(420)
+    expect(resolved).toBe(false)
+    await vi.runAllTimersAsync()
+    await expect(position).resolves.toEqual({
+      el: '#selected-projects',
+      top: 80,
+      behavior: 'smooth',
     })
   })
 
