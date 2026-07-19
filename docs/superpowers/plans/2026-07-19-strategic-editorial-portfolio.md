@@ -1185,7 +1185,6 @@ git commit -m "feat: build strategic editorial homepage"
 - Modify: `src/components/Marquee.vue`
 - Create: `src/components/Marquee.test.ts`
 - Modify: `src/components/LottieAnimation.vue`
-- Delete: `src/lottie.d.ts`
 
 - [ ] **Step 1: Write failing Marquee behavior tests**
 
@@ -1265,7 +1264,6 @@ In `src/components/LottieAnimation.vue`:
 - If reduced motion is requested, load with `autoplay: false`, move to the first frame after DOM load, and do not loop.
 - Store named event callbacks and remove them before `destroy()`.
 - Keep the container `aria-hidden="true"` because the parent anchor provides the accessible action.
-- Delete `src/lottie.d.ts` after confirming the package-provided `lottie-web` types resolve.
 
 The animation declaration must be:
 
@@ -1303,7 +1301,6 @@ Expected:
 
 ```bash
 git add src/components/Marquee.vue src/components/Marquee.test.ts src/components/LottieAnimation.vue
-git add -u src/lottie.d.ts
 git commit -m "fix: make homepage motion accessible"
 ```
 
