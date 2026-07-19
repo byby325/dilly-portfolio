@@ -24,9 +24,7 @@ export function useGsapEntrance(
     observer = new IntersectionObserver(
       (entries) => {
         if (!observer || !entries.some((entry) => entry.isIntersecting)) return
-
-        const currentRoot = root.value
-        if (!currentRoot) return
+        if (root.value !== rootElement) return
 
         context = gsap.context(() => {
           gsap.from(selector, {
@@ -38,7 +36,7 @@ export function useGsapEntrance(
             ease: 'power3.out',
             clearProps: 'transform,opacity',
           })
-        }, currentRoot)
+        }, rootElement)
 
         observer.disconnect()
         observer = null

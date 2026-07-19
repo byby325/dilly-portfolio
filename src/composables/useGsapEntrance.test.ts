@@ -1,6 +1,13 @@
-import { mount } from '@vue/test-utils'
-import { defineComponent, h, ref } from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+enableAutoUnmount((cleanup) => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+})
 
 const gsapMocks = vi.hoisted(() => {
   const from = vi.fn()
@@ -102,10 +109,6 @@ describe('useGsapEntrance', () => {
     )
   })
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
   it('leaves content visible without observing or animating when reduced motion is preferred', () => {
     vi.stubGlobal(
       'matchMedia',
@@ -182,6 +185,49 @@ describe('useGsapEntrance', () => {
 
     expect(observer.disconnect).toHaveBeenCalledOnce()
     expect(gsapMocks.revert).not.toHaveBeenCalled()
+  })
+
+  it('ignores a queued intersecting callback after unmount', () => {
+    const wrapper = mountEntrance()
+    const observer = ControllableIntersectionObserver.instances[0]
+
+    wrapper.unmount()
+    observer.trigger(true)
+
+    expect(gsapMocks.context).not.toHaveBeenCalled()
+    expect(gsapMocks.from).not.toHaveBeenCalled()
+  })
+
+  it('ignores a queued callback when the observed root has been replaced', async () => {
+    let replaceRoot = () => {}
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const root = ref<HTMLElement | null>(null)
+          const tag = ref<'section' | 'article'>('section')
+          replaceRoot = () => {
+            tag.value = 'article'
+          }
+          useGsapEntrance(root, '.entrance-item')
+
+          return () =>
+            h(tag.value, { ref: root }, [
+              h('div', { class: 'entrance-item' }, 'Content'),
+            ])
+        },
+      }),
+    )
+    const observedRoot = wrapper.element
+    const observer = ControllableIntersectionObserver.instances[0]
+
+    replaceRoot()
+    await nextTick()
+    expect(wrapper.element).not.toBe(observedRoot)
+
+    observer.trigger(true)
+
+    expect(gsapMocks.context).not.toHaveBeenCalled()
+    expect(gsapMocks.from).not.toHaveBeenCalled()
   })
 
   it('reverts the GSAP context when unmounted after animation', () => {
