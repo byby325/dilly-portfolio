@@ -1,18 +1,13 @@
 import type { AnimationItem } from 'lottie-web'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const originalMatchMedia = window.matchMedia
 const wrappers: VueWrapper[] = []
-const componentSource = readFileSync(
-  resolve(process.cwd(), 'src/components/LottieAnimation.vue'),
-  'utf8',
-)
 
-type AnimationListener = (...args: never[]) => void
+type MockAnimationListener = (...args: never[]) => void
+type StoredAnimationListener = (event?: unknown) => void
 
 function createMotionPreference(initialMatches: boolean) {
   let matches = initialMatches
@@ -58,9 +53,9 @@ function createMotionPreference(initialMatches: boolean) {
 }
 
 function createAnimationMock() {
-  const listeners = new Map<string, AnimationListener>()
-  const addEventListener = vi.fn((name: string, callback: AnimationListener) => {
-    listeners.set(name, callback)
+  const listeners = new Map<string, StoredAnimationListener>()
+  const addEventListener = vi.fn((name: string, callback: MockAnimationListener) => {
+    listeners.set(name, callback as StoredAnimationListener)
     return vi.fn()
   })
   const removeEventListener = vi.fn((name: string) => {
@@ -268,7 +263,14 @@ describe('LottieAnimation', () => {
     wrappers.splice(wrappers.indexOf(wrapper), 1)
 
     expect(motion.removeEventListener).toHaveBeenCalledWith('change', motionListener)
-    for (const name of ['complete', 'loopComplete', 'enterFrame', 'DOMLoaded']) {
+    for (const name of [
+      'complete',
+      'loopComplete',
+      'enterFrame',
+      'DOMLoaded',
+      'data_failed',
+      'error',
+    ]) {
       expect(animation.removeEventListener).toHaveBeenCalledWith(
         name,
         registeredAnimationListeners.get(name),
@@ -334,6 +336,54 @@ describe('LottieAnimation', () => {
     expect(path.getAttribute('stroke')).toBe('#222222')
   })
 
+  it('recreates the animation to restore original rendering when color is cleared', async () => {
+    vi.resetModules()
+    createMotionPreference(false)
+    const first = createAnimationMock()
+    const second = createAnimationMock()
+    const loadAnimation = mockLottieModule(
+      vi.fn()
+        .mockReturnValueOnce(first.animation)
+        .mockReturnValueOnce(second.animation),
+    )
+    const Component = await loadComponent()
+    const wrapper = mount(Component, {
+      props: {
+        path: '/animations/arrow-down.json',
+        color: '#111111',
+      },
+    })
+    wrappers.push(wrapper)
+    await flushPromises()
+    const oldListeners = new Map(first.listeners)
+
+    await wrapper.setProps({ color: '' })
+    await flushPromises()
+
+    expect(first.destroy).toHaveBeenCalledOnce()
+    for (const name of [
+      'complete',
+      'loopComplete',
+      'enterFrame',
+      'DOMLoaded',
+      'data_failed',
+      'error',
+    ]) {
+      expect(first.removeEventListener).toHaveBeenCalledWith(name, oldListeners.get(name))
+    }
+    expect(loadAnimation).toHaveBeenCalledTimes(2)
+    expect(loadAnimation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ path: '/animations/arrow-down.json' }),
+    )
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    svg.append(path)
+    wrapper.get('.lottie-container').element.append(svg)
+    second.listeners.get('DOMLoaded')?.()
+    expect(path.getAttribute('stroke')).toBeNull()
+  })
+
   it('destroys the old animation and recreates it when path changes', async () => {
     vi.resetModules()
     createMotionPreference(false)
@@ -356,13 +406,20 @@ describe('LottieAnimation', () => {
     await flushPromises()
 
     expect(first.destroy).toHaveBeenCalledOnce()
-    for (const name of ['complete', 'loopComplete', 'enterFrame', 'DOMLoaded']) {
+    for (const name of [
+      'complete',
+      'loopComplete',
+      'enterFrame',
+      'DOMLoaded',
+      'data_failed',
+      'error',
+    ]) {
       expect(first.removeEventListener).toHaveBeenCalledWith(name, oldListeners.get(name))
     }
     expect(loadAnimation).toHaveBeenLastCalledWith(
       expect.objectContaining({ path: '/animations/second.json' }),
     )
-    expect(second.addEventListener).toHaveBeenCalledTimes(4)
+    expect(second.addEventListener).toHaveBeenCalledTimes(6)
   })
 
   it('only instantiates the latest generation after rapid path changes', async () => {
@@ -394,8 +451,101 @@ describe('LottieAnimation', () => {
     )
   })
 
+  it('emits an Error for data_failed, cleans up, and retries on a new path', async () => {
+    vi.resetModules()
+    createMotionPreference(false)
+    const first = createAnimationMock()
+    const second = createAnimationMock()
+    const loadAnimation = mockLottieModule(
+      vi.fn()
+        .mockReturnValueOnce(first.animation)
+        .mockReturnValueOnce(second.animation),
+    )
+    const Component = await loadComponent()
+    const wrapper = mount(Component, {
+      props: { path: '/animations/broken.json' },
+    })
+    wrappers.push(wrapper)
+    await flushPromises()
+    const failedListeners = new Map(first.listeners)
+
+    failedListeners.get('data_failed')?.()
+
+    const emittedError = wrapper.emitted('error')?.[0]?.[0]
+    expect(emittedError).toBeInstanceOf(Error)
+    expect((emittedError as Error).message).toContain('/animations/broken.json')
+    expect(first.destroy).toHaveBeenCalledOnce()
+    for (const name of [
+      'complete',
+      'loopComplete',
+      'enterFrame',
+      'DOMLoaded',
+      'data_failed',
+      'error',
+    ]) {
+      expect(first.removeEventListener).toHaveBeenCalledWith(
+        name,
+        failedListeners.get(name),
+      )
+    }
+
+    await wrapper.setProps({ path: '/animations/retry.json' })
+    await flushPromises()
+
+    expect(loadAnimation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ path: '/animations/retry.json' }),
+    )
+    expect(second.addEventListener).toHaveBeenCalledTimes(6)
+  })
+
+  it('converts a runtime error event payload to an Error', async () => {
+    vi.resetModules()
+    createMotionPreference(false)
+    const animation = createAnimationMock()
+    mockLottieModule(() => animation.animation)
+    const Component = await loadComponent()
+    const wrapper = mount(Component, {
+      props: { path: '/animations/arrow-down.json' },
+    })
+    wrappers.push(wrapper)
+    await flushPromises()
+
+    animation.listeners.get('error')?.({ error: 'animation decode failed' })
+
+    const emittedError = wrapper.emitted('error')?.[0]?.[0]
+    expect(emittedError).toBeInstanceOf(Error)
+    expect((emittedError as Error).message).toBe('animation decode failed')
+    expect(animation.destroy).toHaveBeenCalledOnce()
+  })
+
+  it('ignores a delayed runtime failure from an old path generation', async () => {
+    vi.resetModules()
+    createMotionPreference(false)
+    const first = createAnimationMock()
+    const second = createAnimationMock()
+    mockLottieModule(
+      vi.fn()
+        .mockReturnValueOnce(first.animation)
+        .mockReturnValueOnce(second.animation),
+    )
+    const Component = await loadComponent()
+    const wrapper = mount(Component, {
+      props: { path: '/animations/first.json' },
+    })
+    wrappers.push(wrapper)
+    await flushPromises()
+    const delayedOldFailure = first.listeners.get('error')
+    expect(delayedOldFailure).toBeTypeOf('function')
+
+    await wrapper.setProps({ path: '/animations/current.json' })
+    await flushPromises()
+    delayedOldFailure?.(new Error('late old-path failure'))
+
+    expect(wrapper.emitted('error')).toBeUndefined()
+    expect(second.destroy).not.toHaveBeenCalled()
+  })
+
   it('does not instantiate an animation when unmounted before the lazy import resolves', async () => {
-    expect(componentSource).toContain("import('lottie-web')")
     vi.resetModules()
     createMotionPreference(false)
     const animation = createAnimationMock()
@@ -420,7 +570,6 @@ describe('LottieAnimation', () => {
   })
 
   it('emits an Error when the lazy import fails and retries on a later path', async () => {
-    expect(componentSource).toContain("emit('error'")
     vi.resetModules()
     createMotionPreference(false)
     const importError = new Error('lottie import failed')
@@ -452,7 +601,6 @@ describe('LottieAnimation', () => {
   })
 
   it('emits an Error when loadAnimation throws', async () => {
-    expect(componentSource).toContain("emit('error'")
     vi.resetModules()
     createMotionPreference(false)
     const loadError = new Error('animation load failed')
@@ -471,7 +619,6 @@ describe('LottieAnimation', () => {
   })
 
   it('ignores a lazy import failure after unmount', async () => {
-    expect(componentSource).toContain("emit('error'")
     vi.resetModules()
     createMotionPreference(false)
     let rejectModule!: (error: Error) => void

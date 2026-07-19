@@ -45,8 +45,34 @@ let prefersReducedMotion = false
 let cancelled = false
 let generation = 0
 
+interface RuntimeFailureListeners {
+  animation: AnimationItem
+  onDataFailed: () => void
+  onError: (event: unknown) => void
+}
+
+let runtimeFailureListeners: RuntimeFailureListeners | null = null
+
 function toError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error))
+}
+
+function toRuntimeError(event: unknown, fallbackMessage: string): Error {
+  if (event instanceof Error) {
+    return event
+  }
+
+  if (typeof event === 'object' && event !== null) {
+    const eventRecord = event as Record<string, unknown>
+    for (const key of ['error', 'nativeError', 'reason']) {
+      if (eventRecord[key] !== undefined) {
+        return toError(eventRecord[key])
+      }
+    }
+    return new Error(fallbackMessage)
+  }
+
+  return event === undefined ? new Error(fallbackMessage) : toError(event)
 }
 
 function getLottiePlayer(): Promise<LottiePlayer> {
@@ -98,11 +124,60 @@ function onDOMLoaded() {
   emit('ready')
 }
 
+function handleRuntimeFailure(
+  failedAnimation: AnimationItem,
+  failedGeneration: number,
+  error: Error,
+) {
+  if (
+    cancelled ||
+    generation !== failedGeneration ||
+    animation !== failedAnimation
+  ) {
+    return
+  }
+
+  destroyAnimation()
+  emit('error', error)
+}
+
+function createRuntimeFailureListeners(
+  animationInstance: AnimationItem,
+  animationGeneration: number,
+  path: string,
+): RuntimeFailureListeners {
+  function onDataFailed() {
+    handleRuntimeFailure(
+      animationInstance,
+      animationGeneration,
+      new Error(`Failed to load Lottie animation data from ${path}`),
+    )
+  }
+
+  function onError(event: unknown) {
+    handleRuntimeFailure(
+      animationInstance,
+      animationGeneration,
+      toRuntimeError(event, `Lottie animation failed for ${path}`),
+    )
+  }
+
+  return { animation: animationInstance, onDataFailed, onError }
+}
+
 function destroyAnimation() {
   if (!animation) {
     return
   }
 
+  if (runtimeFailureListeners?.animation === animation) {
+    animation.removeEventListener(
+      'data_failed',
+      runtimeFailureListeners.onDataFailed,
+    )
+    animation.removeEventListener('error', runtimeFailureListeners.onError)
+    runtimeFailureListeners = null
+  }
   animation.removeEventListener('complete', onComplete)
   animation.removeEventListener('loopComplete', onLoopComplete)
   animation.removeEventListener('enterFrame', onEnterFrame)
@@ -166,6 +241,16 @@ async function loadAnimation(
     animation.addEventListener('loopComplete', onLoopComplete)
     animation.addEventListener('enterFrame', onEnterFrame)
     animation.addEventListener('DOMLoaded', onDOMLoaded)
+    runtimeFailureListeners = createRuntimeFailureListeners(
+      animation,
+      requestGeneration,
+      path,
+    )
+    animation.addEventListener(
+      'data_failed',
+      runtimeFailureListeners.onDataFailed,
+    )
+    animation.addEventListener('error', runtimeFailureListeners.onError)
   } catch (error: unknown) {
     if (!isCurrentRequest(requestGeneration, animationContainer)) {
       return
@@ -222,7 +307,12 @@ watch(
 
 watch(
   () => props.color,
-  () => {
+  (color, previousColor) => {
+    if (!color && previousColor) {
+      recreateAnimation()
+      return
+    }
+
     applyColor()
   },
 )
