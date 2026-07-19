@@ -31,3 +31,6 @@ coverage
 
 test-results/
 playwright-report/
+
+# Local design exploration artifacts
+.superpowers/
