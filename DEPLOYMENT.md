@@ -8,14 +8,14 @@
 
 從「本地有改動」到「production 上線」的完整流程，照順序跑即可。
 
-> 環境：repo `byby325/dilly-profolio`，目前主分支 `main`。GitHub Actions 已設定為 push 到 `main` 會自動 build + deploy 到 production。
+> 環境：repo `byby325/dilly-portfolio`，目前主分支 `main`。GitHub Actions 已設定為 push 到 `main` 會自動 build + deploy 到 production。
 
 ### 推薦流程：透過 GitHub Actions 自動部署
 
 #### Step 1 — 確認當前狀態
 
 ```bash
-cd /Users/dilly.chen29/Project/profolio/dilly-profolio
+cd /Users/dilly.chen29/Project/portfolio/dilly-portfolio
 
 # 看目前的修改與 untracked files
 git status
@@ -61,7 +61,7 @@ git push origin main
 打開 GitHub Actions 頁面看 workflow 狀態：
 
 ```
-https://github.com/byby325/dilly-profolio/actions
+https://github.com/byby325/dilly-portfolio/actions
 ```
 
 「Deploy to Production」 跑綠燈即代表 deploy 完成。
@@ -82,7 +82,7 @@ https://dilly-portfolio.web.app
 CI 出問題、或臨時要 hotfix 時用。
 
 ```bash
-cd /Users/dilly.chen29/Project/profolio/dilly-profolio
+cd /Users/dilly.chen29/Project/portfolio/dilly-portfolio
 
 # 1. build
 npm run build
@@ -444,7 +444,7 @@ npm version major  # 1.1.0 -> 2.0.0
 
 ```bash
 # 進入專案目錄
-cd dilly-profolio
+cd dilly-portfolio
 
 # 構建專案
 npm run build || npx vite build
@@ -542,7 +542,7 @@ npm run build || npx vite build
 firebase deploy --project 您的項目ID 
 
 # 確認您在專案目錄中
-cd dilly-profolio
+cd dilly-portfolio
 
 # 將更改添加到暫存區
 git add .
