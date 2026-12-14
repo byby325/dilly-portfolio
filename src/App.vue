@@ -239,7 +239,7 @@ const navClasses = computed(() => [
     </nav>
 
     <!-- 為了避免 fixed nav 蓋住內容 -->
-    <div aria-hidden="true" class="h-[68px] md:h-[72px]" />
+    <div aria-hidden="true" class="h-[68px] md:h-[72px] print:hidden" />
 
     <!-- Main Content -->
     <main class="flex-1 w-full">

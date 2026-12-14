@@ -16,7 +16,7 @@ const calculateDuration = (startDate: string, endDate: string = new Date().toISO
 const titanSoftDuration = calculateDuration('2021-06-01')
 const titanSoftTotalDuration = `${titanSoftDuration.years} 年 ${titanSoftDuration.months} 個月`
 
-const seniorDuration = calculateDuration('2024-01-01')
+const seniorDuration = calculateDuration('2024-01-01','2026-07-01')
 const seniorPeriod = `${seniorDuration.years} 年 ${seniorDuration.months} 個月`
 
 const designerDuration = calculateDuration('2021-06-01', '2023-12-31')
@@ -287,11 +287,12 @@ const besides = Array.from({ length: 6 }, (_, i) => ({
               <h3 class="text-2xl font-display font-semibold text-primary-900">Titansoft Pte Ltd</h3>
               <p class="text-sm text-primary-500 mt-1">全職 · {{ titanSoftTotalDuration }}</p>
 
+              <div class="mt-6 card p-6 md:p-8"><h4 class="text-lg font-semibold">Product Design Team Lead</h4><p>2026.07 — Present</p><RouterLink to="/work/leadership">Leading eight designers across four SaaS products →</RouterLink></div>
               <!-- Senior Product Designer -->
               <div class="mt-6 card p-6 md:p-8">
                 <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                   <h4 class="text-lg font-semibold text-primary-900">Senior Product Designer</h4>
-                  <span class="text-sm text-primary-500">2024.01 — Now · {{ seniorPeriod }}</span>
+                  <span class="text-sm text-primary-500">2024.01 — 2026.06 · {{ seniorPeriod }}</span>
                 </div>
                 <div class="grid sm:grid-cols-2 gap-4 mt-5 text-sm">
                   <div>

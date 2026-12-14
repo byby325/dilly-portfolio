@@ -80,6 +80,7 @@ const links = [
 
 <style scoped>
 .footer-contact-heading {
+  color: white;
   @apply max-w-3xl text-display-lg font-display font-semibold tracking-tight text-balance;
 }
 </style>

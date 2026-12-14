@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const title = 'Dilly Chen — Senior Product Designer'
+const title = 'Dilly Chen — Product Design Team Lead'
 const description =
-  'Senior Product Designer in Taipei working across SaaS product strategy, design systems, user research, and Scrum delivery.'
+  'Product Design Team Lead in Taipei leading eight designers across four SaaS products and building AI tools for design teams.'
 
 describe('document metadata', () => {
   it('uses one exact title and description for primary, Open Graph, and Twitter metadata', () => {
